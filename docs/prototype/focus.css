@@ -53,8 +53,9 @@ body:has(> #taskbar-focus:only-child) { margin: 0; background: #f3f3ec; }
 #taskbar-focus [data-theme="light"] .focus-rail { color: #293d39; border-top-color: #b6c4b8; }
 #taskbar-focus [data-theme="light"] .focus-panel:hover, #taskbar-focus [data-theme="light"] .focus-panel[aria-expanded="true"] { background: #fff; border-color: #bec9c0; }
 #taskbar-focus [data-theme="light"] .focus-panel:focus-visible { outline-color: #396641; }
-#taskbar-focus #focus-card { position: absolute; z-index: 1; bottom: calc(var(--rail-height) + 10px); right: var(--card-right); width: min(320px, 100%); }
-#taskbar-focus .focus-scene:has(#focus-card:not([hidden])) .focus-art { min-height: 372px; }
+#taskbar-focus #focus-card { position: absolute; z-index: 4; width: min(352px, 100%); overflow: auto; overscroll-behavior: contain; border-radius: 11px; box-shadow: 0 7px 25px #0e171c33; }
+#taskbar-focus .focus-scene:has(#focus-card:not([hidden])) { overflow: visible; }
+#taskbar-focus .focus-art { border-radius: 12px 12px 0 0; }
 #taskbar-focus .focus-settings { padding-top: 18px; }
 #taskbar-focus .focus-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; }
 #taskbar-focus .focus-ring-choice { display: inline-flex; gap: 7px; align-items: center; min-height: 38px; padding-inline: 5px; font-size: 14px; cursor: pointer; }
@@ -92,8 +93,6 @@ body:has(> #taskbar-focus:only-child) { margin: 0; background: #f3f3ec; }
   #taskbar-focus .focus-panel .tw-module { padding: 4px 6px; }
   #taskbar-focus .focus-panel .tw-panel { padding: 0; min-height: 38px; gap: 2px 0; }
   #taskbar-focus .focus-tray { height: 34px; padding-right: 8px; }
-  #taskbar-focus #focus-card { position: relative; inset: auto; margin: 0 auto; padding: 3px; }
-  #taskbar-focus .focus-scene:has(#focus-card:not([hidden])) .focus-art { min-height: 105px; }
   #taskbar-focus .focus-toolbar { gap: 6px; }
   #taskbar-focus .focus-toolbar button { min-height: 37px; padding-inline: 8px; }
   #taskbar-focus .focus-toolbar .focus-playback { margin-left: 0; }

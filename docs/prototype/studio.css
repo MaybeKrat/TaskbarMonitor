@@ -74,7 +74,7 @@ h1 { font-size: clamp(38px, 3.8vw, 58px); font-weight: 590; line-height: 1.06; l
 .desktop[data-scenario="idle"] .wallpaper { filter: hue-rotate(52deg) saturate(.72); }
 .desktop[data-scenario="work"] .wallpaper { filter: hue-rotate(119deg) saturate(.68); }
 .desktop[data-scenario="render"] .wallpaper { filter: hue-rotate(-90deg) saturate(.88); }
-#resource-card { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); width: 320px; }
+#resource-card { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); width: 352px; }
 #resource-card[hidden] { display: none; }
 .taskbar {
   position: absolute; inset: auto 0 0; height: 48px; display: grid; align-items: center;

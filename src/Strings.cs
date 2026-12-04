@@ -20,6 +20,7 @@ internal static class Strings
     public static readonly string Pin = Russian ? "Закрепить поверх окон" : "Pin on top";
     public static readonly string Unpin = Russian ? "Открепить" : "Unpin";
     public static readonly string SettingsMenu = Russian ? "Настройки…" : "Settings…";
+    public static readonly string TaskManager = Russian ? "Диспетчер задач" : "Task Manager";
 
     // Окно настроек
     public static readonly string SettingsTitle = Russian ? "Настройки TaskbarMonitor" : "TaskbarMonitor settings";

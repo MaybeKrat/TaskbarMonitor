@@ -22,8 +22,9 @@
     if (view === "tray") {
       // Keep the entire flyout within the narrowest camera. Extra sensor columns
       // remain accessible by horizontally panning the same desktop.
-      scale = Math.max(fullScale, Math.min(1.25, height / 402, width / 336));
-      const cardWidth = card.offsetWidth || 320;
+      const cardWidth = parseFloat(getComputedStyle(card).width);
+      const cardHeight = card.offsetHeight || 374;
+      scale = Math.max(fullScale, Math.min(1.25, height / (cardHeight + 62), width / (cardWidth + 16)));
       const rightMargin = tray.offsetWidth;
       const panelWidth = panel.offsetWidth;
       const interestWidth = rightMargin + Math.max(panelWidth, (panelWidth + cardWidth) / 2) + 16;

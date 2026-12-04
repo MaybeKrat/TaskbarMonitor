@@ -3,7 +3,7 @@
 [Русская версия](README.ru.md)
 
 A compact CPU, RAM and GPU monitor that sits right on the Windows 11 taskbar, next to the system tray.
-Hover over it to see the details.
+Hover to open the Resource Monitor card. Click the panel to pin the card, then click the panel again to close it.
 
 ![Details on hover](docs/hover_en.png)
 
@@ -19,10 +19,10 @@ Hover over it to see the details.
   turn the rings on or off, put items and values in a row or in a column, snap to the taskbar or not,
   stay in place when the taskbar auto-hides, keep the card on top of other windows, hide it in full-screen
   apps. The live preview uses the same readings as the panel. Changes apply at once.
-- Hover card: CPU load, clock, temperature and power; RAM load, used and free; GPU load, clock,
-  temperature, power and its limit, VRAM, fans. Temperatures are colored from normal to red.
-- Click opens Task Manager. Right-click menu: settings, pin on top (for the card on the screen),
-  move back to the tray, start with Windows, exit.
+- Resource Monitor shows all three devices together. The CPU section shows clock, temperature and power. RAM shows
+  used, free and total memory. GPU shows temperature, VRAM, clock, power draw and limit, and fan speed.
+  Readings update while the card is open.
+- Right-click the panel for Task Manager, settings, pin on top, move back to the tray, start with Windows and exit.
 - Drag the panel with the mouse anywhere: along the taskbar, onto the taskbar of another display, or onto
   the screen as a separate card. Near a taskbar it snaps into it. By default the card stays on top of other
   windows and hides while a full-screen app is in front, like the taskbar. When an auto-hiding taskbar

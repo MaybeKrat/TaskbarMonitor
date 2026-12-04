@@ -15,7 +15,7 @@ namespace TaskbarMonitor;
 /// <summary>
 /// Панель. Обычно это дочернее окно панели задач: у трея основного монитора или в месте, куда её перетащили,
 /// на панели задач любого монитора. Перетащенная на экран — отдельное окно-карточка поверх остальных окон.
-/// При наведении показывает карточку с подробностями, по клику открывает Диспетчер задач, по правому клику — меню.
+/// Наведение открывает подробности, щелчок закрепляет или закрывает карточку.
 /// </summary>
 internal sealed class TaskbarPanel : IDisposable
 {
@@ -24,9 +24,10 @@ internal sealed class TaskbarPanel : IDisposable
     const double WidgetsGap = 56;   // до кнопки «Виджеты»: на глаз столько же, сколько от погоды до трея
     const double SnapDistance = 40; // px при 125%: отпущенная так близко к месту у трея панель встаёт к трею
     const double Magnet = 24;       // px при 125%: на столько выше панели задач перетаскиваемая панель уже примагничивается к ней
-    const uint HoverDelay = 300;    // мс до показа подробностей
     const double ArcStep = 0.3;     // сдвиг дуги меньше 0,3% (доли пикселя) показывается без анимации
-    const int MenuExit = 1, MenuAutostart = 2, MenuTray = 3, MenuSettings = 4, MenuOnTop = 5;
+    const int MenuExit = 1, MenuAutostart = 2, MenuTray = 3, MenuSettings = 4, MenuOnTop = 5, MenuTaskManager = 6;
+
+    enum DetailsMode { Closed, Hover, Pinned }
 
     /// <summary>
     /// Где панель. Parent — панель задач, в которую встроено окно; IntPtr.Zero — окно само по себе, поверх остальных.
@@ -43,7 +44,9 @@ internal sealed class TaskbarPanel : IDisposable
     IntPtr _hwnd, _parent;
     RECT _placed, _content;
     RECT? _widgets;
-    bool _hover, _tracking, _showDetails;
+    bool _hover, _tracking, _suppressHover;
+    DetailsMode _detailsMode;
+    readonly DispatcherTimer _leaveDetails = new(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(190) };
     Sample _sample = Sample.Empty;
     Settings _settings;
     SettingsWindow? _settingsWindow;
@@ -88,6 +91,12 @@ internal sealed class TaskbarPanel : IDisposable
         };
         if (RegisterClassEx(ref wc) == 0) throw new Win32Exception();
         _details = new DetailsFlyout(_instance);
+        _details.PointerOverChanged += _ => CheckDetailsLeave();
+        _leaveDetails.Tick += (_, _) =>
+        {
+            _leaveDetails.Stop();
+            if (_detailsMode == DetailsMode.Hover && !_hover && !_details.IsPointerOver) CloseDetails();
+        };
         _frames.Tick += (_, _) => Animate();
         _drag.Tick += (_, _) => DragStep();
         _watch.Tick += (_, _) => WatchTaskbar();
@@ -117,7 +126,11 @@ internal sealed class TaskbarPanel : IDisposable
 
     void Refresh()
     {
-        if (CurrentLayout() is not { } layout) return;   // Проводник перезапускается — панель вернётся вместе с ним
+        if (CurrentLayout() is not { } layout)
+        {
+            CloseDetails();   // Проводник перезапускается — панель вернётся вместе с ним
+            return;
+        }
         if (_hwnd == IntPtr.Zero || layout.Parent != _parent) Create(layout.Parent);
         _theme = Theme.Current();
         _content = layout.Content;
@@ -132,15 +145,14 @@ internal sealed class TaskbarPanel : IDisposable
         // Оставшаяся на месте спрятанной панели задач прячется всегда: сама панель задач в играх тоже не видна.
         if (!_dragging && layout.Parent == IntPtr.Zero && (_docked || _settings.HideInFullscreen) && Displays.FullscreenApp(layout.Display))
         {
-            _showDetails = false;
-            _details.Hide();
+            CloseDetails();
             ShowWindow(_hwnd, SW_HIDE);
             return;
         }
         Render();
         Place();
-        if (_showDetails)
-            _details.Show(_sample, _theme, layout.DetailsK, _content, layout.Bar != IntPtr.Zero ? layout.Display.Bounds : layout.Display.Work);
+        if (_detailsMode != DetailsMode.Closed)
+            _details.Show(_sample, _theme, layout.DetailsK, _content, layout.Bar != IntPtr.Zero ? layout.Display.Bounds : layout.Display.Work, _settings.Rings);
     }
 
     Layout? CurrentLayout()
@@ -290,7 +302,9 @@ internal sealed class TaskbarPanel : IDisposable
     /// <summary>Окно панели: дочернее окно панели задач parent, а без parent — отдельное окно поверх остальных.</summary>
     void Create(IntPtr parent)
     {
+        bool pinned = _detailsMode == DetailsMode.Pinned;
         DestroyPanel();
+        if (pinned) _detailsMode = DetailsMode.Pinned;
         _hwnd = parent != IntPtr.Zero
             ? CreateWindowEx(WS_EX_LAYERED | WS_EX_NOPARENTNOTIFY, ClassName, "TaskbarMonitor", WS_CHILD | WS_CLIPSIBLINGS,
                 0, 0, 0, 0, parent, IntPtr.Zero, _instance, IntPtr.Zero)
@@ -315,8 +329,8 @@ internal sealed class TaskbarPanel : IDisposable
         _pressed = false;
         _dragging = true;
         ReleaseCapture();
-        _hover = _showDetails = false;
-        _details.Hide();
+        _hover = false;
+        CloseDetails();
         _drag.Start();
         DragStep();
     }
@@ -376,20 +390,22 @@ internal sealed class TaskbarPanel : IDisposable
                         var tme = new TRACKMOUSEEVENT
                         {
                             cbSize = Marshal.SizeOf<TRACKMOUSEEVENT>(),
-                            dwFlags = TME_HOVER | TME_LEAVE,
+                            dwFlags = TME_LEAVE,
                             hwndTrack = hwnd,
-                            dwHoverTime = HoverDelay,
                         };
                         _tracking = TrackMouseEvent(ref tme);
                     }
-                    SetHover(true, _showDetails);
-                    break;
-                case WM_MOUSEHOVER:
-                    if (!_dragging && !_pressed) SetHover(true, true);
+                    SetHover(true);
+                    if (!_suppressHover && _detailsMode != DetailsMode.Pinned)
+                    {
+                        if (_detailsMode == DetailsMode.Closed) OpenDetails(DetailsMode.Hover, lParam);
+                        else if (SensorUnderPointer(lParam) is { } sensor) _details.Selected = sensor;
+                    }
                     break;
                 case WM_MOUSELEAVE:
                     _tracking = false;
-                    if (!_dragging) SetHover(false, false);
+                    _suppressHover = false;
+                    if (!_dragging) SetHover(false);
                     break;
                 case WM_LBUTTONDOWN:
                     GetCursorPos(out _press);
@@ -400,23 +416,28 @@ internal sealed class TaskbarPanel : IDisposable
                     if (!_pressed) break;   // кнопку нажали не на панели или панель уже перетащили
                     _pressed = false;
                     ReleaseCapture();
-                    SetHover(_hover, false);
-                    OpenTaskManager();      // клик без перетаскивания
+                    if (_detailsMode == DetailsMode.Pinned)
+                    {
+                        _suppressHover = true;   // карточка откроется вновь после ухода и возвращения курсора
+                        CloseDetails();
+                    }
+                    else OpenDetails(DetailsMode.Pinned, lParam);
                     return IntPtr.Zero;
                 case WM_CAPTURECHANGED:
                     _pressed = false;
                     break;
                 case WM_RBUTTONUP:
                     if (_dragging) break;
-                    SetHover(_hover, false);
+                    _suppressHover = true;
+                    CloseDetails();
                     ShowMenu();
                     return IntPtr.Zero;
                 case WM_DESTROY:
                     if (hwnd == _hwnd)   // панель задач закрылась вместе с Проводником
                     {
                         _hwnd = IntPtr.Zero;
-                        _hover = _tracking = _showDetails = false;
-                        _details.Hide();
+                        _hover = _tracking = _suppressHover = false;
+                        CloseDetails();
                     }
                     break;
             }
@@ -425,13 +446,41 @@ internal sealed class TaskbarPanel : IDisposable
         return DefWindowProc(hwnd, msg, wParam, lParam);
     }
 
-    void SetHover(bool hover, bool details)
+    void SetHover(bool hover)
     {
-        if (hover == _hover && details == _showDetails) return;
+        if (hover == _hover) return;
         _hover = hover;
-        _showDetails = details;
-        if (!details) _details.Hide();
+        CheckDetailsLeave();
+        Render();
+    }
+
+    Sensor? SensorUnderPointer(IntPtr clientCoordinates)
+    {
+        int xy = unchecked((int)clientCoordinates.ToInt64());
+        return _renderer.SensorAt(new Point((short)xy - _margin, (short)(xy >> 16) - _margin));
+    }
+
+    void OpenDetails(DetailsMode mode, IntPtr clientCoordinates)
+    {
+        if (SensorUnderPointer(clientCoordinates) is not { } sensor) return;
+        _leaveDetails.Stop();
+        _detailsMode = mode;
+        _details.Selected = sensor;
         Refresh();
+    }
+
+    void CheckDetailsLeave()
+    {
+        _leaveDetails.Stop();
+        if (_detailsMode == DetailsMode.Hover && !_hover && !_details.IsPointerOver)
+            _leaveDetails.Start();   // курсор успевает перейти через зазор от панели к строкам карточки
+    }
+
+    void CloseDetails()
+    {
+        _leaveDetails.Stop();
+        _detailsMode = DetailsMode.Closed;
+        _details.Hide();
     }
 
     void ShowMenu()
@@ -440,6 +489,7 @@ internal sealed class TaskbarPanel : IDisposable
         try
         {
             AppendMenu(menu, MF_STRING, (IntPtr)MenuSettings, Strings.SettingsMenu);
+            AppendMenu(menu, MF_STRING, (IntPtr)MenuTaskManager, Strings.TaskManager);
             AppendMenu(menu, MF_SEPARATOR, IntPtr.Zero, null);
             // Поверх окон бывает только панель на экране: панель задач и так всегда поверх.
             if (_settings.Placement == Placement.Screen)
@@ -464,6 +514,7 @@ internal sealed class TaskbarPanel : IDisposable
             case MenuAutostart: Autostart.Enabled = !Autostart.Enabled; break;
             case MenuTray: Apply(_settings with { Placement = Placement.Tray, Display = null }); break;
             case MenuSettings: ShowSettings(); break;
+            case MenuTaskManager: OpenTaskManager(); break;
             case MenuOnTop: Apply(_settings with { OnTop = !_settings.OnTop }); break;
         }
     }
@@ -502,8 +553,8 @@ internal sealed class TaskbarPanel : IDisposable
 
     void DestroyPanel()
     {
-        _details.Hide();
-        _hover = _tracking = _showDetails = false;
+        CloseDetails();
+        _hover = _tracking = _suppressHover = false;
         if (_hwnd == IntPtr.Zero) return;
         IntPtr hwnd = _hwnd;
         _hwnd = IntPtr.Zero;

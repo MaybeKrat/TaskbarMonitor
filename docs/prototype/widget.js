@@ -20,19 +20,25 @@
   }
 
   const loadRing = `<svg class="tw-ring" viewBox="0 0 36 36" role="img">
-    <title></title>
     <circle class="tw-ring-track" cx="18" cy="18" r="16"/>
     <circle class="tw-ring-fill" cx="18" cy="18" r="16" pathLength="100" transform="rotate(-90 18 18)"/>
     <path class="tw-ring-missing" d="M14.5 18h7"/>
   </svg>`;
   const loadLabel = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
 
-  function updateRing(ring, sensor, load) {
+  function updateRing(ring, sensor, load, nativeTooltip) {
     const available = Number.isFinite(load);
     const percent = available ? Math.max(0, Math.min(100, load)) : 0;
     const label = "Загрузка " + sensor.toUpperCase() + " — " + (available ? loadLabel.format(percent) + " %" : "нет данных");
     ring.setAttribute("aria-label", label);
-    ring.firstElementChild.textContent = label;
+    if (nativeTooltip) {
+      let title = ring.querySelector("title");
+      if (!title) {
+        title = document.createElementNS(ring.namespaceURI, "title");
+        ring.prepend(title);
+      }
+      title.textContent = label;
+    }
     ring.toggleAttribute("data-missing", !available);
     const fill = ring.querySelector(".tw-ring-fill");
     fill.style.visibility = percent === 0 ? "hidden" : "visible";
@@ -73,7 +79,7 @@
     return { field, value: field.querySelector("b") };
   }
 
-  function showMetrics(item, sensor, keys, data, rings) {
+  function showMetrics(item, sensor, keys, data, rings, nativeTooltip) {
     const dialLoad = rings && keys.includes("load");
     const signature = (dialLoad ? "dial/" : "") + keys.join("/");
     if (item.signature !== signature) {
@@ -100,8 +106,10 @@
       value.textContent = reading.value;
       field.toggleAttribute("data-missing", !reading.unit);
       if (key === "load") field.toggleAttribute("data-three-digits", reading.value.length === 3);
-      field.title = sensor.toUpperCase() + " · " + reading.label + " · " +
+      const description = sensor.toUpperCase() + " · " + reading.label + " · " +
         (reading.unit ? reading.value + " " + reading.unit : "нет данных");
+      field.setAttribute("aria-label", description);
+      if (nativeTooltip) field.title = description;
     });
   }
 
@@ -112,94 +120,142 @@
       panelCache.set(container, panel);
     }
     panel.root.dataset.rings = String(rings);
+    const nativeTooltip = !container.classList.contains("tw-has-details");
     sensors.forEach((sensor, i) => {
       const item = panel.items[i];
-      showMetrics(item, sensor, metrics?.[sensor] ?? ["load"], sample[sensor], rings);
-      if (rings && !item.element.hidden) updateRing(item.ring, sensor, sample[sensor]?.load);
+      showMetrics(item, sensor, metrics?.[sensor] ?? ["load"], sample[sensor], rings, nativeTooltip);
+      if (rings && !item.element.hidden) updateRing(item.ring, sensor, sample[sensor]?.load, nativeTooltip);
     });
     container.hidden = panel.items.every(item => item.element.hidden);
   }
 
+  const cardFields = {
+    cpu: [["Частота", "ghz", "ГГц", 2], ["Температура", "temp", "°C"], ["Потребление", "watts", "Вт"]],
+    ram: [["Занято", "used", "ГБ", 1], ["Свободно", "free", "ГБ", 1], ["Всего", "total", "ГБ"]],
+    gpu: [["Видеопамять", "vram", "ГБ", 1], ["Частота", "mhz", "МГц"], ["Потребление", "watts", "Вт"],
+      ["Температура", "temp", "°C"], ["Вентиляторы", "fan", "%"], ["Лимит мощности", "limit", "Вт"]]
+  };
+
   function createCard(container) {
     container.innerHTML = `<section class="tw-card" aria-label="Монитор ресурсов">
       <div class="tw-heading"><strong>Монитор ресурсов</strong>
-        <span class="tw-state"><i></i><span></span></span></div>
-      <div class="tw-rows">${sensors.map(sensor => `
-        <button class="tw-row tw-${sensor}" data-sensor="${sensor}" type="button">
-          <span class="tw-reading">
-            <span class="tw-name"><i></i>${sensor.toUpperCase()}</span>
-            <span class="tw-secondary"></span>
-          </span>
-          <span class="tw-load" title="Загрузка">${loadRing}<span class="tw-card-percentage"><b></b><small>%</small></span></span>
-        </button>`).join("")}</div>
-      <div class="tw-details">
-        <div class="tw-device"><i></i><strong></strong></div>
-        <dl>${Array.from({ length: 3 }, () => "<div><dt></dt><dd></dd></div>").join("")}</dl>
+        <span class="tw-state"><i></i><span></span></span>
       </div>
+      <div class="tw-rows">${sensors.map(sensor => `
+        <section class="tw-row tw-${sensor}" data-sensor="${sensor}" aria-label="${sensor.toUpperCase()}">
+          <div class="tw-summary">
+            <div class="tw-reading">
+              <strong class="tw-name"><i></i>${sensor.toUpperCase()}</strong>
+              <span class="tw-device">${devices[sensor]}</span>
+            </div>
+            <span class="tw-load">${loadRing}<span class="tw-card-percentage"><b></b><small>%</small></span></span>
+          </div>
+          <dl>${cardFields[sensor].map(([label, key]) => `<div data-metric="${key}"><dt>${label}</dt><dd></dd></div>`).join("")}</dl>
+        </section>`).join("")}</div>
     </section>`;
     const root = container.firstElementChild;
-    const rows = [...root.querySelectorAll(".tw-row")].map(button => ({
-      button, ring: button.querySelector(".tw-ring"),
-      load: button.querySelector("b"), secondary: button.querySelector(".tw-secondary")
+    const rows = [...root.querySelectorAll(".tw-row")].map(row => ({
+      ring: row.querySelector(".tw-ring"), load: row.querySelector(".tw-card-percentage"),
+      number: row.querySelector(".tw-card-percentage b"), values: [...row.querySelectorAll("dd")]
     }));
-    return {
-      root, rows, status: root.querySelector(".tw-state span"),
-      details: root.querySelector(".tw-details"), device: root.querySelector(".tw-device strong"),
-      detailNames: root.querySelectorAll("dt"), detailValues: root.querySelectorAll("dd")
-    };
+    return { root, rows, status: root.querySelector(".tw-state span") };
   }
 
-  function detailMetrics(sensor, data) {
-    switch (sensor) {
-      case "cpu": return [
-        ["Частота", metric(data.ghz, "ГГц", 2)], ["Температура", metric(data.temp, "°C")],
-        ["Мощность", metric(data.watts, "Вт")]
-      ];
-      case "ram": return [
-        ["Занято", metric(data.used, "ГБ", 1)], ["Свободно", metric(data.free, "ГБ", 1)],
-        ["Всего", metric(data.total, "ГБ")]
-      ];
-      case "gpu": return [
-        ["Видеопамять", metric(data.vram, "ГБ", 1)], ["Частота", metric(data.mhz, "МГц")],
-        ["Мощность", metric(data.watts, "Вт")]
-      ];
-    }
-  }
-
-  function drawCard(container, { sample, selected, running, rings = true }) {
+  function drawCard(container, { sample, running = true, rings = true }) {
     let card = cardCache.get(container);
     if (!card) {
       card = createCard(container);
       cardCache.set(container, card);
     }
-    const secondary = [
-      "Частота " + metric(sample.cpu?.ghz, "ГГц", 2), "Занято " + metric(sample.ram?.used, "ГБ", 1),
-      "Температура " + metric(sample.gpu?.temp, "°C")
-    ];
     card.root.dataset.running = String(running);
     card.root.dataset.rings = String(rings);
     card.status.textContent = running ? "LIVE" : "ПАУЗА";
     sensors.forEach((sensor, i) => {
       const row = card.rows[i];
-      const load = sample[sensor]?.load;
-      row.button.setAttribute("aria-pressed", String(sensor === selected));
-      row.load.textContent = number(load);
-      const percentage = row.load.parentElement;
-      percentage.toggleAttribute("data-three-digits", row.load.textContent.length === 3);
-      percentage.toggleAttribute("data-missing", !Number.isFinite(load));
-      percentage.setAttribute("aria-hidden", String(rings));
-      row.secondary.textContent = secondary[i];
-      if (rings) updateRing(row.ring, sensor, load);
-    });
-    card.details.className = "tw-details tw-" + selected;
-    card.device.textContent = devices[selected];
-    detailMetrics(selected, sample[selected] ?? {}).forEach(([name, value], i) => {
-      card.detailNames[i].textContent = name;
-      card.detailValues[i].textContent = value;
+      const data = sample[sensor] ?? {};
+      row.number.textContent = number(data.load);
+      row.load.toggleAttribute("data-three-digits", row.number.textContent.length === 3);
+      row.load.toggleAttribute("data-missing", !Number.isFinite(data.load));
+      row.load.setAttribute("aria-hidden", String(rings));
+      if (rings) updateRing(row.ring, sensor, data.load, false);
+      cardFields[sensor].forEach(([, key, unit, digits], n) => {
+        row.values[n].textContent = key === "vram" && Number.isFinite(data.totalVram)
+          ? number(data.vram, digits) + " / " + metric(data.totalVram, unit)
+          : metric(data[key], unit, digits);
+      });
     });
   }
 
+  // The same flyout opens on hover or keyboard focus and can be pinned with a click.
+  function bindCard(panel, card, changed) {
+    let pinned = false, temporary = false, pointerInside = false, timer;
+    card.tabIndex = -1;
+    panel.classList.add("tw-has-details");
+    panel.removeAttribute("title");
+    for (const field of panel.querySelectorAll(".tw-metric[title]")) field.removeAttribute("title");
+    for (const title of panel.querySelectorAll(".tw-ring title")) title.remove();
+    function sync() {
+      if (panel.hidden) {
+        pinned = temporary = pointerInside = false;
+        clearTimeout(timer);
+      }
+      const open = pinned || temporary;
+      card.hidden = !open;
+      panel.setAttribute("aria-expanded", String(open));
+      panel.setAttribute("aria-label", pinned ? "Закрыть монитор ресурсов" : "Закрепить монитор ресурсов");
+      changed?.(open, pinned);
+    }
+    function pin(value) {
+      pinned = value;
+      temporary = false;
+      clearTimeout(timer);
+      sync();
+    }
+    function open() {
+      temporary = true;
+      clearTimeout(timer);
+      sync();
+    }
+    function leave() {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (pointerInside || panel.matches(":focus-visible") || card.contains(document.activeElement)) return;
+        temporary = false;
+        sync();
+      }, 190);
+    }
+    for (const surface of [panel, card]) {
+      surface.addEventListener("pointerenter", event => {
+        if (event.pointerType === "touch") return;
+        pointerInside = true;
+        open();
+      });
+      surface.addEventListener("pointerleave", event => {
+        if (event.pointerType === "touch") return;
+        pointerInside = false;
+        leave();
+      });
+      surface.addEventListener("focusout", leave);
+    }
+    panel.addEventListener("focus", () => { if (panel.matches(":focus-visible")) open(); });
+    panel.addEventListener("click", () => pin(!pinned));
+    panel.addEventListener("keydown", event => {
+      if (event.key !== "ArrowUp") return;
+      event.preventDefault();
+      open();
+      card.focus({ preventScroll: true });
+    });
+    for (const surface of [panel, card]) surface.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !card.hidden) {
+        panel.focus({ preventScroll: true });
+        pin(false);
+      }
+    });
+    return { pin, sync };
+  }
+
   window.TaskbarWidget = {
+    bindCard,
     draw(panelEl, cardEl, options) {
       if (panelEl) drawPanel(panelEl, options);
       if (cardEl) drawCard(cardEl, options);

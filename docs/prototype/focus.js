@@ -16,7 +16,7 @@
   const presets = window.TaskbarPresets;
   const state = { scene: "game", theme: "dark", metrics: presets.game.metrics, running: true, rings: true };
   let tick = presets.game.tick;
-  let selected = presets.game.selected;
+  const flyout = TaskbarWidget.bindCard(panel, card, open => { if (open) placeCard(); });
 
   const editor = PanelMetrics.editor(find(".focus-editor"), state.metrics, metrics => {
     state.metrics = metrics;
@@ -49,7 +49,6 @@
       return [sensor, Array.isArray(keys) ? [...new Set(keys)].filter(key => metricKeys[sensor].includes(key)) : [...preset.metrics[sensor]]];
     }));
     tick = preset.tick;
-    selected = preset.selected;
     editor.set(state.metrics);
     sync();
   }
@@ -57,10 +56,10 @@
   function draw() {
     const { scene, running, metrics, rings } = state;
     const preset = presets[scene];
-    TaskbarWidget.draw(panel, card.hidden ? null : card, {
-      sample: Telemetry.sample(scene, tick), selected, running, metrics, rings
+    TaskbarWidget.draw(panel, card, {
+      sample: Telemetry.sample(scene, tick), running, metrics, rings
     });
-    if (panel.hidden && !card.hidden) toggleCard(false);
+    flyout.sync();
     const minutes = preset.hour * 60 + preset.minute + Math.floor((tick - preset.tick) / 60);
     find(".focus-clock span").textContent = [Math.floor(minutes / 60) % 24, minutes % 60]
       .map(value => String(value).padStart(2, "0")).join(":");
@@ -73,10 +72,22 @@
     const natural = Array.from(modules).reduce((sum, item) => sum + item.offsetWidth, 0) + tray.offsetWidth + 8;
     const zoom = Math.min(2, Math.max(1, (available - 2) / natural));
     line.style.zoom = String(zoom);
-    sceneElement.style.setProperty("--rail-height", rail.offsetHeight + "px");
-    const right = Math.max(0, Math.min(available - 320,
-      rail.getBoundingClientRect().right - panel.getBoundingClientRect().right));
-    sceneElement.style.setProperty("--card-right", right + "px");
+    if (!card.hidden) placeCard();
+  }
+
+  function placeCard() {
+    const bounds = sceneElement.getBoundingClientRect();
+    const anchor = panel.getBoundingClientRect();
+    const width = Math.min(352, bounds.width);
+    const left = Math.max(0, Math.min(bounds.width - width, (anchor.left + anchor.right - width) / 2 - bounds.left));
+    const natural = card.firstElementChild?.offsetHeight ?? 374;
+    const above = Math.max(0, anchor.top - 14);
+    const below = Math.max(0, window.innerHeight - anchor.bottom - 14);
+    const over = above >= natural || above >= below;
+    const height = Math.min(natural, over ? above : below);
+    card.style.left = left + "px";
+    card.style.top = (over ? anchor.top - height - 6 : anchor.bottom + 6) - bounds.top + "px";
+    card.style.maxHeight = height + "px";
   }
 
   function sync() {
@@ -95,18 +106,9 @@
     fit();
   }
 
-  function toggleCard(open) {
-    card.hidden = !open;
-    panel.setAttribute("aria-expanded", String(open));
-    panel.setAttribute("aria-label", open ? "Закрыть монитор ресурсов" : "Открыть монитор ресурсов");
-    if (open) { draw(); fit(); }
-  }
-
   root.addEventListener("click", event => {
     const button = event.target.closest("button");
     if (!button) return;
-    if (button === panel) { toggleCard(card.hidden); return; }
-    if (card.contains(button)) { selected = button.dataset.sensor; draw(); return; }
     if (button.dataset.sceneChoice) {
       if (button.dataset.sceneChoice === state.scene) return;
       restore({ scene: button.dataset.sceneChoice, running: state.running, rings: state.rings });
@@ -126,9 +128,8 @@
     fit();
     notify();
   });
-  root.addEventListener("keydown", event => {
-    if (event.key === "Escape" && !card.hidden) { toggleCard(false); panel.focus(); }
-  });
+  window.addEventListener("resize", () => { if (!card.hidden) placeCard(); });
+  window.addEventListener("scroll", () => { if (!card.hidden) placeCard(); }, { passive: true });
 
   root.focusControls = { getState, restore };
   sync();

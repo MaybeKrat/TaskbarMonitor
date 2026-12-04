@@ -96,8 +96,9 @@
   font-size: 10px; font-weight: 600; letter-spacing: .55px; line-height: 1;
 }
 
+.tw-has-details .tw-panel { pointer-events: none; }
 .tw-card {
-  width: 320px;
+  width: 352px;
   max-width: 100%;
   overflow: hidden;
   background: linear-gradient(140deg, #23272a, #191d20 72%);
@@ -109,7 +110,7 @@
   display: flex;
   align-items: center;
   padding: 0 15px;
-  height: 46px;
+  height: 43px;
   gap: 9px;
   color: #f0f3f0;
   border-bottom: 1px solid #ffffff14;
@@ -121,55 +122,24 @@
 }
 .tw-state i { width: 5px; height: 5px; border-radius: 50%; background: #b6ef63; }
 .tw-card[data-running="false"] .tw-state i { background: #8b9392; }
-.tw-rows { padding: 5px 7px; }
-.tw-row {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 100%;
-  min-width: 0;
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content;
-  align-items: center;
-  gap: 12px;
-  min-height: 54px;
-  padding: 5px 9px;
-  border: 1px solid transparent;
-  border-radius: 5px;
-  background-color: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.tw-row + .tw-row::before {
-  content: "";
-  position: absolute;
-  height: 1px;
-  inset: -1px 8px auto;
-  background: #ffffff10;
-}
-.tw-row[aria-pressed="true"] { border-color: #ffffff12; background-color: #ffffff06; }
-.tw-row[aria-pressed="true"]::before, .tw-row[aria-pressed="true"] + .tw-row::before { visibility: hidden; }
-.tw-row:hover { background-color: #ffffff0d; }
-.tw-row:focus-visible { z-index: 1; outline: 1px solid var(--tw-accent); outline-offset: -1px; }
-.tw-reading { display: grid; min-width: 0; align-content: center; gap: 5px; }
+.tw-rows { display: grid; gap: 3px; padding: 2px 7px 8px; }
+.tw-row { position: relative; min-width: 0; min-height: 90px; padding: 4px 9px 5px; border-radius: 5px; }
+.tw-row.tw-gpu { min-height: 133px; }
+.tw-row + .tw-row::before { content: ""; height: 1px; position: absolute; inset: -2px 8px auto; background: #ffffff19; }
+.tw-summary { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 38px; }
+.tw-reading { min-width: 0; display: grid; gap: 3px; }
 .tw-name { display: flex; align-items: center; gap: 6px; color: var(--tw-accent); font-size: 12px; letter-spacing: .8px; }
-.tw-name i, .tw-device i { width: 5px; height: 5px; background: var(--tw-accent); border-radius: 1px; }
+.tw-name i { width: 5px; height: 5px; background: var(--tw-accent); border-radius: 1px; }
+.tw-device { color: var(--tw-dim); font-size: 11px; line-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tw-row dl { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px 0; margin: 7px 0 0; }
+.tw-row dl > div:not(:nth-child(3n + 1)) { border-left: 1px solid #ffffff19; padding-left: 10px; }
+.tw-row dt { font-size: 10px; line-height: 13px; color: var(--tw-dim); }
+.tw-row dd { margin: 2px 0 0; font-size: 13px; line-height: 16px; font-weight: 600; white-space: nowrap; }
 .tw-load, .tw-card-percentage { display: flex; align-items: baseline; gap: 3px; line-height: .96; }
 .tw-load b { font-size: 27px; font-weight: 560; letter-spacing: -1.32px; }
 .tw-load small { font-size: 13px; color: var(--tw-dim); }
-.tw-card[data-rings="true"] .tw-load { display: grid; place-items: center; gap: 0; width: 40px; height: 40px; }
+.tw-card[data-rings="true"] .tw-load { display: grid; place-items: center; gap: 0; width: 36px; height: 36px; }
 .tw-card[data-rings="true"] .tw-load > .tw-ring { display: block; }
 .tw-card[data-rings="true"] .tw-load b { font-size: 15px; font-weight: 660; letter-spacing: -.6px; }
 .tw-card[data-rings="true"] .tw-card-percentage[data-three-digits] b { font-size: 13px; }
 .tw-card[data-rings="true"] .tw-card-percentage small { display: none; }
-.tw-secondary { font-size: 11px; line-height: 14px; color: var(--tw-dim); }
-.tw-details { border-top: 1px solid #ffffff19; background: #0c0f1133; padding: 11px 16px 13px; }
-.tw-device { display: flex; align-items: center; column-gap: 6px; margin-bottom: 9px; }
-.tw-device i { width: 5px; height: 5px; }
-.tw-device strong { font-size: 11px; font-weight: 600; letter-spacing: .04px; line-height: 14px; }
-.tw-details dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
-.tw-details dl > div + div { border-left: 1px solid #ffffff14; padding-left: 10px; }
-.tw-details dt { font-size: 10px; color: var(--tw-dim); line-height: 13px; }
-.tw-details dd { margin: 3px 0 0; font-size: 12px; font-weight: 560; line-height: 15px; white-space: nowrap; }

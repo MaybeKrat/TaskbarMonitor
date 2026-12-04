@@ -61,14 +61,7 @@
 :where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .tw-state i { background: #477a2d; }
 :where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .tw-card[data-running="false"] .tw-state i { background: #66746c; }
 :where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .tw-row + .tw-row::before { background: #dde4de; }
-:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .tw-row:hover { background: #eff3ee; }
-:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .tw-row[aria-pressed="true"] {
-  border-color: color-mix(in srgb, var(--tw-accent) 30%, #e8eee8);
-  background: color-mix(in srgb, var(--tw-accent) 7%, #fcfdf9);
-}
-:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .tw-row:focus-visible { outline: 2px solid var(--tw-accent); outline-offset: -2px; }
-:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .tw-details { border-color: #cfdbd0; background: #edf2ed; }
-:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .tw-details dl > div + div { border-color: #ced8d0; }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .tw-row dl > div { border-color: #d7dfd7; }
 
 .gallery-item[data-theme="light"][data-scene="idle"] { --tile: #d3e2e8; }
 .gallery-item[data-theme="light"][data-scene="work"] { --tile: #e0dcea; }

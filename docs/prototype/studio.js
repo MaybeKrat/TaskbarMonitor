@@ -6,7 +6,7 @@
   const exporting = query.get("render") === "1";
   const sheet = query.get("render") === "panels";
   const initialScene = Object.hasOwn(presets, query.get("scene")) ? query.get("scene") : "game";
-  const state = { scene: initialScene, ...presets[initialScene], running: true, rings: true, pinned: exporting && !query.has("tray") };
+  const state = { scene: initialScene, ...presets[initialScene], running: true, rings: true };
   const $ = selector => document.querySelector(selector);
   const icon = name => '<svg class="glyph" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
   const desktop = $("#desktop");
@@ -19,9 +19,10 @@
   const frame = $("#preview");
   const gallery = $("#gallery");
   const themeButtons = document.querySelectorAll(".theme-option");
-  let temporaryCard = false;
-  let pointerInside = false;
-  let closeTimer;
+  const flyout = TaskbarWidget.bindCard(panel, card, (open, pinned) => {
+    pin.checked = pinned;
+    pin.disabled = panel.hidden;
+  });
   const metricEditor = PanelMetrics.editor($("#metric-editor"), state.metrics, metrics => {
     state.metrics = metrics;
     draw();
@@ -33,24 +34,10 @@
     $("#renders-title").textContent = "Варианты панели задач";
   }
 
-  function setCardVisibility() {
-    if (panel.hidden) {
-      temporaryCard = false;
-      pointerInside = false;
-      clearTimeout(closeTimer);
-    }
-    const open = !panel.hidden && (state.pinned || temporaryCard);
-    card.hidden = !open;
-    panel.setAttribute("aria-expanded", String(open));
-    panel.title = state.pinned ? "Скрыть карточку" : "Закрепить карточку";
-    pin.checked = !panel.hidden && state.pinned;
-    pin.disabled = panel.hidden;
-  }
-
   function draw() {
-    const { scene, selected, running, metrics, rings, tick } = state;
-    TaskbarWidget.draw(panel, card, { sample: Telemetry.sample(scene, tick), selected, running, metrics, rings });
-    setCardVisibility();
+    const { scene, running, metrics, rings, tick } = state;
+    TaskbarWidget.draw(panel, card, { sample: Telemetry.sample(scene, tick), running, metrics, rings });
+    flyout.sync();
     const preset = presets[scene];
     const minutes = preset.hour * 60 + preset.minute + Math.floor((tick - preset.tick) / 60);
     $(".tray-clock span").textContent = [Math.floor(minutes / 60) % 24, minutes % 60]
@@ -109,9 +96,9 @@
         + 'title="Скачать PNG — ' + title + '" aria-label="Скачать PNG — ' + title + '">' + icon("download") + '</a>';
       TaskbarWidget.draw(item.querySelector(".mini-shell"), null, { sample: Telemetry.sample(scene, preset.tick), metrics: preset.metrics, rings: true });
       item.querySelector("button").addEventListener("click", () => {
-        Object.assign(state, preset, { scene, pinned: false });
+        Object.assign(state, preset, { scene });
         metricEditor.set(state.metrics);
-        temporaryCard = false;
+        flyout.pin(false);
         sync();
         location.hash = "studio";
         $("#studio").scrollIntoView();
@@ -126,61 +113,8 @@
     state.rings = ringsToggle.checked;
     draw();
   });
-  pin.addEventListener("change", () => {
-    state.pinned = pin.checked;
-    temporaryCard = false;
-    setCardVisibility();
-  });
-  panel.addEventListener("click", () => {
-    state.pinned = !state.pinned;
-    temporaryCard = false;
-    setCardVisibility();
-  });
-  card.addEventListener("click", event => {
-    const button = event.target.closest("button[data-sensor]");
-    if (button) { state.selected = button.dataset.sensor; draw(); }
-  });
-  // The delay bridges the gap between the taskbar and the flyout.
-  function openTemporary() {
-    clearTimeout(closeTimer);
-    temporaryCard = true;
-    setCardVisibility();
-  }
-  function leaveTemporary() {
-    clearTimeout(closeTimer);
-    closeTimer = setTimeout(() => {
-      if (pointerInside || card.querySelector(":focus-visible")) return;
-      temporaryCard = false;
-      setCardVisibility();
-    }, 190);
-  }
-  for (const surface of [panel, card]) {
-    surface.addEventListener("pointerenter", event => {
-      if (event.pointerType !== "mouse") return;
-      pointerInside = true;
-      openTemporary();
-    });
-    surface.addEventListener("pointerleave", event => {
-      if (event.pointerType !== "mouse") return;
-      pointerInside = false;
-      leaveTemporary();
-    });
-    surface.addEventListener("focusout", leaveTemporary);
-  }
-  panel.addEventListener("keydown", event => {
-    if (event.key === "ArrowUp") {
-      event.preventDefault();
-      openTemporary();
-      card.querySelector('[aria-pressed="true"]').focus();
-    }
-  });
+  pin.addEventListener("change", () => flyout.pin(pin.checked));
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && (panel === document.activeElement || card.contains(document.activeElement))) {
-      state.pinned = false;
-      temporaryCard = false;
-      panel.focus();
-      setCardVisibility();
-    }
     if (event.key === "Escape") {
       frame.classList.remove("expanded");
       updateFullscreen();
@@ -212,6 +146,7 @@
   }
   window.addEventListener("hashchange", setNav);
   setNav();
+  flyout.pin(exporting && !query.has("tray"));
   sync();
   if (!exporting && !sheet) setInterval(() => {
     if (state.running && !document.hidden) { state.tick++; draw(); }
