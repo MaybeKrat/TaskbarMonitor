@@ -22,7 +22,8 @@ Hover anywhere on the panel to see CPU, memory and GPU readings in one card. Cli
 - CPU and GPU share the same first three columns in Resource Monitor — temperature, clock speed and power.
   The panel shows the selected readings in that order. The card also shows GPU memory, fan speed and power
   limit, and used, free and total RAM. Readings update while the card is open.
-- Right-click the panel for Task Manager, settings, pin on top, move back to the tray, start with Windows and exit.
+- Right-click the panel or the details card to open settings or Task Manager, toggle startup with Windows, or exit.
+  If you moved the panel, the menu can return it to the tray. On the desktop, you can also pin it above other windows.
 - Drag the panel with the mouse anywhere: along the taskbar, onto the taskbar of another display, or onto
   the screen as a separate card. Near a taskbar it snaps into it. By default the card stays on top of other
   windows and hides while a full-screen app is in front, like the taskbar. When an auto-hiding taskbar
@@ -108,12 +109,13 @@ Dragged off the taskbar, the panel becomes a separate always-on-top window drawn
 
 | File | What it does |
 |---|---|
-| `src/Program.cs` | Entry point: single instance, sensor polling every 500 ms, smoothing |
+| `src/Program.cs` | Runs a single application instance, polls sensors once per second and smooths the readings |
 | `src/Sensors.cs`, `src/Afterburner.cs` | Sensors: Windows performance counters, NVML, MSI Afterburner shared memory |
 | `src/TaskbarPanel.cs` | The window inside the taskbar: ring animation, hover, click, menu |
 | `src/Widgets.cs` | Where the Widgets button is, so the panel does not cover it |
 | `src/PanelRenderer.cs` | How the panel looks |
 | `src/DetailsFlyout.cs`, `src/DetailsRenderer.cs` | Hover card: the window and how it looks |
+| `src/PanelMenu.cs`, `src/PanelMenu.xaml` | Commands and appearance of the right-click menu |
 | `src/Theme.cs`, `src/Strings.cs` | Light and dark colors, temperature colors; English and Russian texts |
 | `src/Settings.cs`, `src/Autostart.cs` | What the panel shows, how and where; start with Windows |
 | `src/SettingsWindow.cs`, `src/PanelPreview.cs` | The settings window and live panel preview |

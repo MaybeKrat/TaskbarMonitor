@@ -6,7 +6,7 @@
   const exporting = query.get("render") === "1";
   const sheet = query.get("render") === "panels";
   const initialScene = Object.hasOwn(presets, query.get("scene")) ? query.get("scene") : "game";
-  const state = { scene: initialScene, ...presets[initialScene], running: true, rings: true };
+  const state = { scene: initialScene, ...presets[initialScene], running: true, rings: true, autostart: true, stopped: false };
   const $ = selector => document.querySelector(selector);
   const icon = name => '<svg class="glyph" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
   const desktop = $("#desktop");
@@ -23,6 +23,11 @@
     pin.checked = pinned;
     pin.disabled = panel.hidden;
   });
+  const menu = TaskbarMenu.bind({
+    panel, card, surface: $("#desktop-camera"), flyout, state,
+    openSettings: () => { location.href = "settings.html?theme=" + state.theme; },
+    update: draw
+  });
   const metricEditor = PanelMetrics.editor($("#metric-editor"), state.metrics, metrics => {
     state.metrics = metrics;
     draw();
@@ -36,8 +41,9 @@
 
   function draw() {
     const { scene, running, metrics, rings, tick } = state;
-    TaskbarWidget.draw(panel, card, { sample: Telemetry.sample(scene, tick), running, metrics, rings });
+    TaskbarWidget.draw(panel, card, { sample: Telemetry.sample(scene, tick), running, metrics, rings, stopped: state.stopped });
     flyout.sync();
+    menu.sync();
     const preset = presets[scene];
     const minutes = preset.hour * 60 + preset.minute + Math.floor((tick - preset.tick) / 60);
     $(".tray-clock span").textContent = [Math.floor(minutes / 60) % 24, minutes % 60]

@@ -1,0 +1,56 @@
+@font-face {
+  font-family: "Taskbar Menu Icons";
+  src: local("Segoe Fluent Icons"), local("Segoe MDL2 Assets");
+}
+.tw-context, .tw-command-notice, .tw-restart {
+  --menu-surface: #1d2124;
+  --menu-edge: #525b5c;
+  --menu-ink: #f3f1e9;
+  --menu-rule: #f3f1e929;
+  --menu-hover: #f3f1e914;
+  --menu-accent: #b6ef63;
+  box-sizing: border-box;
+  color: var(--menu-ink);
+  font-family: "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif;
+}
+:is(.monitor-frame, .focus-scene)[data-theme="light"] :is(.tw-context, .tw-command-notice, .tw-restart) {
+  --menu-surface: #f8faf6;
+  --menu-edge: #b0beb4;
+  --menu-ink: #23312d;
+  --menu-rule: #1c292729;
+  --menu-hover: #23312d14;
+  --menu-accent: #406e21;
+}
+.tw-context, .tw-command-notice {
+  position: fixed; inset: auto; margin: 0;
+  max-width: calc(100vw - 8px); max-height: calc(100dvh - 8px);
+  background: var(--menu-surface); border: 1px solid var(--menu-edge); border-radius: 10px;
+  box-shadow: 0 2px 6px #0000003d;
+}
+.tw-context { width: 216px; padding: 4px; overflow: auto; }
+.tw-context button {
+  position: relative; display: grid; grid-template-columns: 35px 1fr 26px; align-items: center;
+  width: 100%; min-height: 32px; padding: 2px 0; border: 0; border-radius: 5px;
+  background: transparent; color: var(--menu-ink); font: 400 13px/1.3 "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif; text-align: left;
+}
+.tw-context button i { justify-self: center; font: normal 17px/1 "Segoe UI Symbol", sans-serif; }
+.tw-context.tw-fluent button i { font-size: 0; }
+.tw-context.tw-fluent button i::before { content: attr(data-fluent); font: 16px/1 "Taskbar Menu Icons"; }
+.tw-context button[aria-checked="true"]::after {
+  content: ""; justify-self: center; width: 9px; height: 5px; border: solid var(--menu-accent); border-width: 0 0 2px 2px;
+  transform: translateY(-2px) rotate(-45deg);
+}
+.tw-context button:hover, .tw-context button:focus-visible { background: var(--menu-hover); }
+.tw-context button:focus-visible { outline: none; }
+.tw-context button:focus-visible::before {
+  content: ""; position: absolute; left: 0; top: 50%; width: 2px; height: 15px;
+  transform: translateY(-50%); background: var(--menu-accent); border-radius: 2px;
+}
+.tw-context hr { height: 1px; border: 0; margin: 4px 9px; background: var(--menu-rule); }
+.tw-command-notice { width: max-content; min-width: 0; max-width: min(250px, calc(100vw - 8px)); padding: 9px 13px; font-size: 13px; line-height: 1.4; pointer-events: none; }
+.tw-restart { padding: 5px 10px; border: 1px solid var(--menu-edge); border-radius: 5px; background: var(--menu-surface); font-size: 12px; }
+.tw-restart:not([hidden]):hover { background: var(--menu-hover); }
+@media (pointer: coarse) { .tw-context button { min-height: 44px; } }
+@media (forced-colors: active) {
+  .tw-context button:focus-visible { outline: 1px solid Highlight; outline-offset: -2px; }
+}

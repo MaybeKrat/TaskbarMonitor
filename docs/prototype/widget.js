@@ -113,7 +113,7 @@
     });
   }
 
-  function drawPanel(container, { sample, metrics, rings = true }) {
+  function drawPanel(container, { sample, metrics, rings = true, stopped = false }) {
     let panel = panelCache.get(container);
     if (!panel) {
       panel = createPanel(container);
@@ -126,7 +126,7 @@
       showMetrics(item, sensor, PanelMetrics.ordered(sensor, metrics?.[sensor] ?? ["load"]), sample[sensor], rings, nativeTooltip);
       if (rings && !item.element.hidden) updateRing(item.ring, sensor, sample[sensor]?.load, nativeTooltip);
     });
-    container.hidden = panel.items.every(item => item.element.hidden);
+    container.hidden = stopped || panel.items.every(item => item.element.hidden);
   }
 
   const cardFields = {
@@ -188,7 +188,7 @@
 
   // The same flyout opens on hover or keyboard focus and can be pinned with a click.
   function bindCard(panel, card, changed) {
-    let pinned = false, temporary = false, pointerInside = false, timer;
+    let pinned = false, temporary = false, pointerInside = false, held = false, timer;
     card.tabIndex = -1;
     panel.classList.add("tw-has-details");
     panel.removeAttribute("title");
@@ -219,7 +219,7 @@
     function leave() {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        if (pointerInside || panel.matches(":focus-visible") || card.contains(document.activeElement)) return;
+        if (held || pointerInside || panel.matches(":focus-visible") || card.contains(document.activeElement)) return;
         temporary = false;
         sync();
       }, 190);
@@ -251,7 +251,11 @@
         pin(false);
       }
     });
-    return { pin, sync };
+    return { pin, sync, hold(value) {
+      held = value;
+      if (value) clearTimeout(timer);
+      else leave();
+    } };
   }
 
   window.TaskbarWidget = {

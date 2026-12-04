@@ -26,6 +26,7 @@ internal sealed class DetailsFlyout : IDisposable
 
     public bool IsPointerOver { get; private set; }
     public event Action<bool>? PointerOverChanged;
+    public event Action<POINT>? ContextMenuRequested;
 
     public DetailsFlyout(IntPtr instance)
     {
@@ -95,12 +96,6 @@ internal sealed class DetailsFlyout : IDisposable
         PointerOverChanged?.Invoke(inside);
     }
 
-    static POINT Coordinates(IntPtr lParam)
-    {
-        long packed = lParam.ToInt64();
-        return new POINT { X = unchecked((short)packed), Y = unchecked((short)(packed >> 16)) };
-    }
-
     IntPtr WindowProc(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam)
     {
         try
@@ -110,7 +105,10 @@ internal sealed class DetailsFlyout : IDisposable
                 case WM_MOUSEACTIVATE:
                     return new IntPtr(MA_NOACTIVATE);
                 case WM_NCHITTEST:
-                    return new IntPtr(Contains(Coordinates(lParam)) ? HTCLIENT : HTTRANSPARENT);
+                    return new IntPtr(Contains(MessagePoint(lParam)) ? HTCLIENT : HTTRANSPARENT);
+                case WM_CONTEXTMENU:
+                    if (_visible) ContextMenuRequested?.Invoke(ContextMenuPoint(lParam, _bounds));
+                    return IntPtr.Zero;
                 case WM_MOUSEMOVE:
                     if (!_visible) break;
                     if (!_tracking)
@@ -118,7 +116,7 @@ internal sealed class DetailsFlyout : IDisposable
                         var track = new TRACKMOUSEEVENT { cbSize = Marshal.SizeOf<TRACKMOUSEEVENT>(), dwFlags = TME_LEAVE, hwndTrack = hwnd };
                         _tracking = TrackMouseEvent(ref track);
                     }
-                    var move = Coordinates(lParam);
+                    var move = MessagePoint(lParam);
                     SetPointerOver(_renderer.Contains(new Point(move.X, move.Y), _scale));
                     return IntPtr.Zero;
                 case WM_MOUSELEAVE:

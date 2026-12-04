@@ -16,9 +16,21 @@
   const ringChoice = find(".focus-ring-choice input");
   const sensors = ["cpu", "ram", "gpu"];
   const presets = window.TaskbarPresets;
-  const state = { scene: "game", theme: "dark", metrics: presets.game.metrics, running: true, rings: true };
+  const state = { scene: "game", theme: "dark", metrics: presets.game.metrics, running: true, rings: true, autostart: true, stopped: false };
   let tick = presets.game.tick;
   const flyout = TaskbarWidget.bindCard(panel, card, open => { if (open) placeCard(); });
+  const menu = TaskbarMenu.bind({
+    panel, card, surface: sceneElement, flyout, state,
+    openSettings() {
+      if (!embedded) { location.href = "settings.html?theme=" + state.theme; return; }
+      const details = find(".metric-editor");
+      details.open = true;
+      const summary = details.querySelector("summary");
+      summary.focus({ preventScroll: true });
+      summary.scrollIntoView({ block: "nearest" });
+    },
+    update() { draw(); fit(); notify(); }
+  });
 
   const editor = PanelMetrics.editor(find(".focus-editor"), state.metrics, metrics => {
     state.metrics = metrics;
@@ -43,6 +55,8 @@
     state.theme = ["dark", "light"].includes(saved.theme) ? saved.theme : preset.theme;
     state.running = typeof saved.running === "boolean" ? saved.running : true;
     state.rings = saved.rings !== false;
+    state.autostart = saved.autostart !== false;
+    state.stopped = saved.stopped === true;
     state.metrics = Object.fromEntries(sensors.map(sensor => {
       const keys = saved.metrics?.[sensor];
       return [sensor, PanelMetrics.ordered(sensor, Array.isArray(keys) ? keys : preset.metrics[sensor])];
@@ -56,9 +70,10 @@
     const { scene, running, metrics, rings } = state;
     const preset = presets[scene];
     TaskbarWidget.draw(panel, card, {
-      sample: Telemetry.sample(scene, tick), running, metrics, rings
+      sample: Telemetry.sample(scene, tick), running, metrics, rings, stopped: state.stopped
     });
     flyout.sync();
+    menu.sync();
     const minutes = preset.hour * 60 + preset.minute + Math.floor((tick - preset.tick) / 60);
     find(".focus-clock span").textContent = [Math.floor(minutes / 60) % 24, minutes % 60]
       .map(value => String(value).padStart(2, "0")).join(":");
@@ -111,7 +126,7 @@
     if (!button) return;
     if (button.dataset.sceneChoice) {
       if (button.dataset.sceneChoice === state.scene) return;
-      restore({ scene: button.dataset.sceneChoice, running: state.running, rings: state.rings });
+      restore({ ...state, scene: button.dataset.sceneChoice, theme: undefined, metrics: undefined });
     } else if (button.dataset.themeChoice) {
       if (state.theme === button.dataset.themeChoice) return;
       state.theme = button.dataset.themeChoice;
