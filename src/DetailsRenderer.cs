@@ -10,7 +10,7 @@ namespace TaskbarMonitor;
 internal sealed class DetailsRenderer
 {
     const double Width = 352, Height = 374, Radius = 11;
-    const double RowLeft = 8, RowsTop = 46, RowHeight = 90, RowGap = 3, ExtraGpuHeight = 43;
+    const double RowsTop = 46, RowStep = 93;
     static readonly Sensor[] Sensors = [Sensor.Cpu, Sensor.Ram, Sensor.Gpu];
     static readonly FontFamily Mono = new("Consolas");
     static bool Russian => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru";
@@ -28,25 +28,6 @@ internal sealed class DetailsRenderer
         return ((int)Math.Ceiling(Width * u) + 2 * shadow, (int)Math.Ceiling(Height * u) + 2 * shadow);
     }
 
-    public Rect RowBounds(Sensor sensor, double k)
-    {
-        double u = 1.25 * k, shadow = Math.Round(CardShadow * k);
-        double top = RowsTop + (int)sensor * (RowHeight + RowGap);
-        double height = RowHeight + (sensor == Sensor.Gpu ? ExtraGpuHeight : 0);
-        return new Rect(shadow + RowLeft * u, shadow + top * u, (Width - 2 * RowLeft) * u, height * u);
-    }
-
-    public Sensor? HitTest(Point local, double k)
-    {
-        foreach (var sensor in Sensors)
-        {
-            var row = RowBounds(sensor, k);
-            if (local.X >= row.Left && local.X < row.Right && local.Y >= row.Top && local.Y < row.Bottom)
-                return sensor;
-        }
-        return null;
-    }
-
     /// <summary>Поверхность окна без тени и прозрачных внешних углов.</summary>
     public bool Contains(Point local, double k)
     {
@@ -59,8 +40,7 @@ internal sealed class DetailsRenderer
         return dx * dx + dy * dy <= Radius * Radius;
     }
 
-    public void Draw(DrawingContext dc, Sample s, Theme t, double k, int w, int h,
-        Sensor selected = Sensor.Cpu, bool rings = true, Sensor? hovered = null)
+    public void Draw(DrawingContext dc, Sample s, Theme t, double k, int w, int h, bool rings = true)
     {
         if (k <= 0 || w <= 0 || h <= 0) return;
         double u = 1.25 * k, shadow = Math.Round(CardShadow * k);
@@ -88,17 +68,8 @@ internal sealed class DetailsRenderer
 
         foreach (var sensor in Sensors)
         {
-            var row = RowBounds(sensor, k);
-            row.Offset(-shadow, -shadow);
-            double top = row.Top / u;
+            double top = RowsTop + (int)sensor * RowStep;
             Color accent = sensor switch { Sensor.Cpu => t.Cpu, Sensor.Ram => t.Ram, _ => t.Gpu };
-            if (sensor == selected || sensor == hovered)
-            {
-                bool active = sensor == selected;
-                var fill = light ? WithAlpha(accent, (byte)(active ? 19 : 12)) : Argb(active ? 0x0BFFFFFFu : 0x0DFFFFFFu);
-                var edge = active ? new Pen(Brush(light ? WithAlpha(accent, 72) : Argb(0x1BFFFFFF)), u) : null;
-                dc.DrawRoundedRectangle(Brush(fill), edge, row, 5 * u, 5 * u);
-            }
             if (sensor != Sensor.Cpu)
                 dc.DrawLine(divider, new Point(18 * u, (top - 1.5) * u), new Point((Width - 18) * u, (top - 1.5) * u));
 
@@ -165,15 +136,16 @@ internal sealed class DetailsRenderer
         string power = Russian ? "Мощность" : "Power";
         Reading[] fields = sensor switch
         {
-            Sensor.Cpu => [new(Strings.Clock, Format(s.CpuGhz, "0.00", Ghz)),
-                new(Strings.Temperature, Format(s.CpuTemp, "0", "°C"), t.Temperature(s.CpuTemp)),
+            Sensor.Cpu => [new(Strings.Temperature, Format(s.CpuTemp, "0", "°C"), t.Temperature(s.CpuTemp)),
+                new(Strings.Clock, Format(s.CpuGhz, "0.00", Ghz)),
                 new(power, Format(s.CpuWatts, "0", Watts))],
             Sensor.Ram => [new(Strings.Used, Format(s.RamUsedGb, "0.0", Gb)),
                 new(Strings.Free, Format(s.RamTotalGb - s.RamUsedGb, "0.0", Gb)),
                 new(Russian ? "Всего" : "Total", Format(s.RamTotalGb, "0.##", Gb))],
-            _ => [new(Strings.Vram, VideoMemory(s)), new(Strings.Clock, Format(s.GpuMhz, "0", Mhz)),
-                new(power, Format(s.GpuWatts, "0", Watts)), new(Strings.Temperature, Format(s.GpuTemp, "0", "°C"), t.Temperature(s.GpuTemp)),
-                new(Strings.Fans, Percent(s.GpuFan)), new(Russian ? "Лимит мощности" : "Power limit", Format(s.GpuWattsLimit, "0", Watts))]
+            _ => [new(Strings.Temperature, Format(s.GpuTemp, "0", "°C"), t.Temperature(s.GpuTemp)),
+                new(Strings.Clock, Format(s.GpuMhz, "0", Mhz)), new(power, Format(s.GpuWatts, "0", Watts)),
+                new(Strings.Vram, VideoMemory(s)), new(Strings.Fans, Percent(s.GpuFan)),
+                new(Russian ? "Лимит мощности" : "Power limit", Format(s.GpuWattsLimit, "0", Watts))]
         };
         const double cell = (Width - 36) / 3;
         for (int i = 0; i < fields.Length; i++)

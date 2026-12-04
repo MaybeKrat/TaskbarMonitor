@@ -22,9 +22,10 @@ internal sealed record Element(Sensor Sensor, bool Visible, Metric[] Metrics);
 /// <summary>Что и как показывает панель и где она стоит. Хранится в %APPDATA%\TaskbarMonitor\settings.json.</summary>
 internal sealed record Settings
 {
+    static readonly Metric[] ProcessorMetrics = [Metric.Load, Metric.Temperature, Metric.Clock, Metric.Power];
     static readonly Element[] Defaults =
     [
-        new(Sensor.Cpu, true, [Metric.Load, Metric.Clock, Metric.Temperature]),
+        new(Sensor.Cpu, true, [Metric.Load, Metric.Temperature, Metric.Clock]),
         new(Sensor.Ram, true, [Metric.Load, Metric.Used]),
         new(Sensor.Gpu, true, [Metric.Load, Metric.Temperature, Metric.Power]),
     ];
@@ -64,9 +65,9 @@ internal sealed record Settings
     /// <summary>Какие значения есть у датчика, в порядке показа.</summary>
     public static Metric[] MetricsOf(Sensor sensor) => sensor switch
     {
-        Sensor.Cpu => [Metric.Load, Metric.Clock, Metric.Temperature, Metric.Power],
+        Sensor.Cpu => [.. ProcessorMetrics],
         Sensor.Ram => [Metric.Load, Metric.Used, Metric.Free],
-        _ => [Metric.Load, Metric.Clock, Metric.Temperature, Metric.Power, Metric.Vram, Metric.Fan],
+        _ => [.. ProcessorMetrics, Metric.Vram, Metric.Fan],
     };
 
     public static Settings Load()

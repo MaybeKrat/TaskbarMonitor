@@ -28,16 +28,8 @@ internal sealed class PanelRenderer
     Theme _contentTheme = Theme.Light;
     double _ramCapacity = 88.8, _vramCapacity = 88.8;
     Block[] _blocks = [];
-    (Rect Bounds, Sensor Sensor)[] _hitRegions = [];
     Arc[] _arcs = [];
     DrawingGroup _layer = new();
-
-    public Sensor? SensorAt(Point point)
-    {
-        foreach (var region in _hitRegions)
-            if (region.Bounds.Contains(point)) return region.Sensor;
-        return null;
-    }
 
     public (int Width, int Height) Size(Sample s, double k, bool docked)
     {
@@ -214,19 +206,12 @@ internal sealed class PanelRenderer
                 dc.DrawRoundedRectangle(Brush(t.Hover), new Pen(Brush(t.HoverBorder), 1),
                     new Rect(.5, inset + .5, w - 1, h - 2 * inset - 1), 5 * u, 5 * u);
             }
-            double x = OuterPad * u, y = 6 * u, start = 0;
-            _hitRegions = new (Rect, Sensor)[_blocks.Length];
+            double x = OuterPad * u, y = 6 * u;
             var divider = new Pen(Brush(t.Divider), Math.Max(1, u));
             for (int i = 0; i < _blocks.Length; i++)
             {
                 Block b = _blocks[i];
                 double top = column ? y : (h - b.Height) / 2;
-                bool last = i == _blocks.Length - 1;
-                double end = column
-                    ? (last ? h : top + b.Height + VerticalGap * u / 2)
-                    : (last ? w : x + b.Width + ItemGap * u / 2);
-                _hitRegions[i] = (column ? new Rect(0, start, w, end - start) : new Rect(start, 0, end - start, h), b.Sensor);
-                start = end;
                 double centerY = top + b.Height / 2;
                 if (i > 0)
                 {

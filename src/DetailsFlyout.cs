@@ -7,7 +7,7 @@ using static TaskbarMonitor.Paint;
 
 namespace TaskbarMonitor;
 
-/// <summary>Интерактивная карточка над панелью. Щелчки по датчикам сохраняют фокус текущего приложения.</summary>
+/// <summary>Общая карточка показаний. Пока над ней курсор, она остаётся открытой.</summary>
 internal sealed class DetailsFlyout : IDisposable
 {
     const string ClassName = "TaskbarMonitorDetails";
@@ -17,29 +17,15 @@ internal sealed class DetailsFlyout : IDisposable
     readonly LayeredCanvas _canvas = new();
     readonly WndProc _wndProc;
     readonly IntPtr _instance;
-    readonly IntPtr _hand = LoadCursor(IntPtr.Zero, new IntPtr(IDC_HAND));
     IntPtr _hwnd;
     RECT _bounds;
     double _scale;
     Sample _sample = Sample.Empty;
     Theme _theme = Theme.Light;
     bool _rings, _visible, _tracking;
-    Sensor _selected;
-    Sensor? _hovered, _pressed;
 
     public bool IsPointerOver { get; private set; }
     public event Action<bool>? PointerOverChanged;
-
-    public Sensor Selected
-    {
-        get => _selected;
-        set
-        {
-            if (_selected == value) return;
-            _selected = value;
-            if (_visible) Render();
-        }
-    }
 
     public DetailsFlyout(IntPtr instance)
     {
@@ -93,25 +79,17 @@ internal sealed class DetailsFlyout : IDisposable
         if (moved) SetWindowPos(_hwnd, HWND_TOPMOST, x, y, w, h, SWP_NOACTIVATE | SWP_SHOWWINDOW);
     }
 
-    public bool Contains(POINT screen) => _visible && _renderer.Contains(Local(screen), _scale);
-    Point Local(POINT point) => new(point.X - _bounds.Left, point.Y - _bounds.Top);
+    bool Contains(POINT screen) => _visible &&
+        _renderer.Contains(new Point(screen.X - _bounds.Left, screen.Y - _bounds.Top), _scale);
 
     void Render()
     {
         int w = _bounds.Right - _bounds.Left, h = _bounds.Bottom - _bounds.Top;
-        _canvas.Present(_hwnd, w, h, dc => _renderer.Draw(dc, _sample, _theme, _scale, w, h, Selected, _rings, _hovered));
+        _canvas.Present(_hwnd, w, h, dc => _renderer.Draw(dc, _sample, _theme, _scale, w, h, _rings));
     }
 
-    void PointerMoved(Point? local)
+    void SetPointerOver(bool inside)
     {
-        if (!_visible) return;
-        bool inside = local is Point where && _renderer.Contains(where, _scale);
-        var row = inside ? _renderer.HitTest(local!.Value, _scale) : null;
-        if (row != _hovered)
-        {
-            _hovered = row;
-            Render();
-        }
         if (inside == IsPointerOver) return;
         IsPointerOver = inside;
         PointerOverChanged?.Invoke(inside);
@@ -133,13 +111,6 @@ internal sealed class DetailsFlyout : IDisposable
                     return new IntPtr(MA_NOACTIVATE);
                 case WM_NCHITTEST:
                     return new IntPtr(Contains(Coordinates(lParam)) ? HTCLIENT : HTTRANSPARENT);
-                case WM_SETCURSOR:
-                    if (_visible && GetCursorPos(out POINT cursor) && _renderer.HitTest(Local(cursor), _scale) != null)
-                    {
-                        SetCursor(_hand);
-                        return new IntPtr(1);
-                    }
-                    break;
                 case WM_MOUSEMOVE:
                     if (!_visible) break;
                     if (!_tracking)
@@ -148,30 +119,12 @@ internal sealed class DetailsFlyout : IDisposable
                         _tracking = TrackMouseEvent(ref track);
                     }
                     var move = Coordinates(lParam);
-                    PointerMoved(new Point(move.X, move.Y));
+                    SetPointerOver(_renderer.Contains(new Point(move.X, move.Y), _scale));
                     return IntPtr.Zero;
                 case WM_MOUSELEAVE:
                     _tracking = false;
-                    PointerMoved(null);
+                    SetPointerOver(false);
                     return IntPtr.Zero;
-                case WM_LBUTTONDOWN:
-                    if (!_visible) break;
-                    var down = Coordinates(lParam);
-                    _pressed = _renderer.HitTest(new Point(down.X, down.Y), _scale);
-                    if (_pressed != null) SetCapture(hwnd);
-                    return IntPtr.Zero;
-                case WM_LBUTTONUP:
-                    var pressed = _pressed;
-                    _pressed = null;
-                    if (GetCapture() == hwnd) ReleaseCapture();
-                    var up = Coordinates(lParam);
-                    if (_visible && pressed is Sensor sensor && _renderer.HitTest(new Point(up.X, up.Y), _scale) == sensor)
-                        Selected = sensor;
-                    return IntPtr.Zero;
-                case WM_CANCELMODE:
-                case WM_CAPTURECHANGED:
-                    _pressed = null;
-                    break;
             }
         }
         catch (Exception e) { Log.Error(e); }
@@ -182,8 +135,6 @@ internal sealed class DetailsFlyout : IDisposable
     {
         if (!_visible) return;
         _visible = _tracking = IsPointerOver = false;
-        _pressed = _hovered = null;
-        if (GetCapture() == _hwnd) ReleaseCapture();
         ShowWindow(_hwnd, SW_HIDE);
     }
 

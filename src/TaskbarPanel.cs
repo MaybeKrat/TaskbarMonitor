@@ -395,12 +395,9 @@ internal sealed class TaskbarPanel : IDisposable
                         };
                         _tracking = TrackMouseEvent(ref tme);
                     }
-                    SetHover(true);
-                    if (!_suppressHover && _detailsMode != DetailsMode.Pinned)
-                    {
-                        if (_detailsMode == DetailsMode.Closed) OpenDetails(DetailsMode.Hover, lParam);
-                        else if (SensorUnderPointer(lParam) is { } sensor) _details.Selected = sensor;
-                    }
+                    SetHover(OverPanelContent(lParam));
+                    if (_hover && !_suppressHover && _detailsMode == DetailsMode.Closed)
+                        OpenDetails(DetailsMode.Hover);
                     break;
                 case WM_MOUSELEAVE:
                     _tracking = false;
@@ -421,7 +418,7 @@ internal sealed class TaskbarPanel : IDisposable
                         _suppressHover = true;   // карточка откроется вновь после ухода и возвращения курсора
                         CloseDetails();
                     }
-                    else OpenDetails(DetailsMode.Pinned, lParam);
+                    else if (OverPanelContent(lParam)) OpenDetails(DetailsMode.Pinned);
                     return IntPtr.Zero;
                 case WM_CAPTURECHANGED:
                     _pressed = false;
@@ -454,18 +451,17 @@ internal sealed class TaskbarPanel : IDisposable
         Render();
     }
 
-    Sensor? SensorUnderPointer(IntPtr clientCoordinates)
+    bool OverPanelContent(IntPtr clientCoordinates)
     {
         int xy = unchecked((int)clientCoordinates.ToInt64());
-        return _renderer.SensorAt(new Point((short)xy - _margin, (short)(xy >> 16) - _margin));
+        int x = (short)xy - _margin, y = (short)(xy >> 16) - _margin;
+        return x >= 0 && x < _width && y >= 0 && y < _height;
     }
 
-    void OpenDetails(DetailsMode mode, IntPtr clientCoordinates)
+    void OpenDetails(DetailsMode mode)
     {
-        if (SensorUnderPointer(clientCoordinates) is not { } sensor) return;
         _leaveDetails.Stop();
         _detailsMode = mode;
-        _details.Selected = sensor;
         Refresh();
     }
 
