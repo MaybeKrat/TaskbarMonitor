@@ -123,17 +123,17 @@
     const nativeTooltip = !container.classList.contains("tw-has-details");
     sensors.forEach((sensor, i) => {
       const item = panel.items[i];
-      showMetrics(item, sensor, metrics?.[sensor] ?? ["load"], sample[sensor], rings, nativeTooltip);
+      showMetrics(item, sensor, PanelMetrics.ordered(sensor, metrics?.[sensor] ?? ["load"]), sample[sensor], rings, nativeTooltip);
       if (rings && !item.element.hidden) updateRing(item.ring, sensor, sample[sensor]?.load, nativeTooltip);
     });
     container.hidden = panel.items.every(item => item.element.hidden);
   }
 
   const cardFields = {
-    cpu: [["Частота", "ghz", "ГГц", 2], ["Температура", "temp", "°C"], ["Потребление", "watts", "Вт"]],
+    cpu: [["Температура", "temp", "°C"], ["Частота", "ghz", "ГГц", 2], ["Потребление", "watts", "Вт"]],
     ram: [["Занято", "used", "ГБ", 1], ["Свободно", "free", "ГБ", 1], ["Всего", "total", "ГБ"]],
-    gpu: [["Видеопамять", "vram", "ГБ", 1], ["Частота", "mhz", "МГц"], ["Потребление", "watts", "Вт"],
-      ["Температура", "temp", "°C"], ["Вентиляторы", "fan", "%"], ["Лимит мощности", "limit", "Вт"]]
+    gpu: [["Температура", "temp", "°C"], ["Частота", "mhz", "МГц"], ["Потребление", "watts", "Вт"],
+      ["Видеопамять", "vram", "ГБ", 1], ["Вентиляторы", "fan", "%"], ["Лимит мощности", "limit", "Вт"]]
   };
 
   function createCard(container) {

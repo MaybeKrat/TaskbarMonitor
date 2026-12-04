@@ -3,6 +3,8 @@
 
   const root = document.getElementById("taskbar-focus");
   if (!root || root.focusControls) return;
+  const embedded = window !== window.parent;
+  root.toggleAttribute("data-embedded", embedded);
   const find = selector => root.querySelector(selector);
   const sceneElement = find(".focus-scene");
   const rail = find(".focus-rail");
@@ -24,9 +26,6 @@
     fit();
     notify();
   });
-  const metricKeys = Object.fromEntries(sensors.map(sensor => [sensor, Array.from(
-    root.querySelectorAll('.metric-choices[data-sensor="' + sensor + '"] input'), input => input.value
-  )]));
 
   function getState() {
     return { ...state, metrics: Object.fromEntries(sensors.map(sensor => [sensor, [...state.metrics[sensor]]])) };
@@ -46,7 +45,7 @@
     state.rings = saved.rings !== false;
     state.metrics = Object.fromEntries(sensors.map(sensor => {
       const keys = saved.metrics?.[sensor];
-      return [sensor, Array.isArray(keys) ? [...new Set(keys)].filter(key => metricKeys[sensor].includes(key)) : [...preset.metrics[sensor]]];
+      return [sensor, PanelMetrics.ordered(sensor, Array.isArray(keys) ? keys : preset.metrics[sensor])];
     }));
     tick = preset.tick;
     editor.set(state.metrics);
@@ -80,12 +79,13 @@
     const anchor = panel.getBoundingClientRect();
     const width = Math.min(352, bounds.width);
     const left = Math.max(0, Math.min(bounds.width - width, (anchor.left + anchor.right - width) / 2 - bounds.left));
+    card.style.left = left + "px";
+    if (embedded) return;
     const natural = card.firstElementChild?.offsetHeight ?? 374;
     const above = Math.max(0, anchor.top - 14);
     const below = Math.max(0, window.innerHeight - anchor.bottom - 14);
     const over = above >= natural || above >= below;
     const height = Math.min(natural, over ? above : below);
-    card.style.left = left + "px";
     card.style.top = (over ? anchor.top - height - 6 : anchor.bottom + 6) - bounds.top + "px";
     card.style.maxHeight = height + "px";
   }

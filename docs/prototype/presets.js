@@ -4,7 +4,7 @@ window.TaskbarPresets = {
   work:   { theme: "light", tick: 103, hour: 11, minute: 45, icon: "work",
     metrics: { cpu: ["ghz"], ram: ["used", "free"], gpu: ["watts"] } },
   game:   { theme: "dark", tick: 52, hour: 14, minute: 32, icon: "game",
-    metrics: { cpu: ["load", "ghz", "temp"], ram: ["load", "used"], gpu: ["load", "temp", "watts"] } },
+    metrics: { cpu: ["load", "temp", "ghz"], ram: ["load", "used"], gpu: ["load", "temp", "watts"] } },
   render: { theme: "light", tick: 79, hour: 18, minute: 21, icon: "render",
-    metrics: { cpu: ["load", "temp", "watts"], ram: ["used", "free"], gpu: ["watts", "temp"] } }
+    metrics: { cpu: ["load", "temp", "watts"], ram: ["used", "free"], gpu: ["temp", "watts"] } }
 };

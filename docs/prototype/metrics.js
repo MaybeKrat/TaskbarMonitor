@@ -14,15 +14,19 @@
     fan:   ["Вентиляторы", "Вент.", "%", 0]
   };
   const keys = {
-    cpu: ["load", "ghz", "temp", "watts"],
+    cpu: ["load", "temp", "ghz", "watts"],
     ram: ["load", "used", "free"],
-    gpu: ["load", "mhz", "temp", "watts", "vram", "fan"]
+    gpu: ["load", "temp", "mhz", "watts", "vram", "fan"]
   };
   const sensors = Object.keys(keys);
   const numbers = [0, 1, 2].map(digits => new Intl.NumberFormat("ru-RU", {
     useGrouping: false, minimumFractionDigits: digits, maximumFractionDigits: digits
   }));
   let editorCount = 0;
+
+  function ordered(sensor, selected) {
+    return keys[sensor].filter(key => selected.includes(key));
+  }
 
   function format(sensor, key, data) {
     if (!keys[sensor]?.includes(key)) throw new RangeError("Неизвестный показатель " + sensor + "." + key);
@@ -63,7 +67,7 @@
     function set(next) {
       selected = {};
       for (const sensor of sensors) {
-        selected[sensor] = [...new Set(next?.[sensor] ?? [])].filter(key => keys[sensor].includes(key));
+        selected[sensor] = ordered(sensor, next?.[sensor] ?? []);
         for (const box of boxes[sensor]) box.checked = selected[sensor].includes(box.value);
       }
       describe(selected);
@@ -75,9 +79,7 @@
         for (const panel of panels) panel.hidden = panel.dataset.sensor !== input.value;
       } else if (input.type === "checkbox") {
         const sensor = input.closest(".metric-choices").dataset.sensor;
-        const fields = selected[sensor].filter(key => key !== input.value);
-        if (input.checked) fields.push(input.value);
-        selected = { ...selected, [sensor]: fields };
+        selected = { ...selected, [sensor]: boxes[sensor].filter(box => box.checked).map(box => box.value) };
         describe(selected);
         onChange(selected);
       }
@@ -86,5 +88,5 @@
     return { set };
   }
 
-  window.PanelMetrics = { format, editor };
+  window.PanelMetrics = { format, editor, ordered };
 })();

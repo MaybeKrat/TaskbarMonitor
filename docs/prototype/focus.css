@@ -54,6 +54,7 @@ body:has(> #taskbar-focus:only-child) { margin: 0; background: #f3f3ec; }
 #taskbar-focus [data-theme="light"] .focus-panel:hover, #taskbar-focus [data-theme="light"] .focus-panel[aria-expanded="true"] { background: #fff; border-color: #bec9c0; }
 #taskbar-focus [data-theme="light"] .focus-panel:focus-visible { outline-color: #396641; }
 #taskbar-focus #focus-card { position: absolute; z-index: 4; width: min(352px, 100%); overflow: auto; overscroll-behavior: contain; border-radius: 11px; box-shadow: 0 7px 25px #0e171c33; }
+#taskbar-focus[data-embedded] #focus-card { position: relative; margin-top: 6px; }
 #taskbar-focus .focus-scene:has(#focus-card:not([hidden])) { overflow: visible; }
 #taskbar-focus .focus-art { border-radius: 12px 12px 0 0; }
 #taskbar-focus .focus-settings { padding-top: 18px; }

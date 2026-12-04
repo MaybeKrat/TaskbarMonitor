@@ -3,7 +3,7 @@
 [Русская версия](README.ru.md)
 
 A compact CPU, RAM and GPU monitor that sits right on the Windows 11 taskbar, next to the system tray.
-Hover to open the Resource Monitor card. Click the panel to pin the card, then click the panel again to close it.
+Hover anywhere on the panel to see CPU, memory and GPU readings in one card. Click the panel to pin the card, then click again to close it.
 
 ![Details on hover](docs/hover_en.png)
 
@@ -19,9 +19,9 @@ Hover to open the Resource Monitor card. Click the panel to pin the card, then c
   turn the rings on or off, put items and values in a row or in a column, snap to the taskbar or not,
   stay in place when the taskbar auto-hides, keep the card on top of other windows, hide it in full-screen
   apps. The live preview uses the same readings as the panel. Changes apply at once.
-- Resource Monitor shows all three devices together. The CPU section shows clock, temperature and power. RAM shows
-  used, free and total memory. GPU shows temperature, VRAM, clock, power draw and limit, and fan speed.
-  Readings update while the card is open.
+- CPU and GPU share the same first three columns in Resource Monitor — temperature, clock speed and power.
+  The panel shows the selected readings in that order. The card also shows GPU memory, fan speed and power
+  limit, and used, free and total RAM. Readings update while the card is open.
 - Right-click the panel for Task Manager, settings, pin on top, move back to the tray, start with Windows and exit.
 - Drag the panel with the mouse anywhere: along the taskbar, onto the taskbar of another display, or onto
   the screen as a separate card. Near a taskbar it snaps into it. By default the card stays on top of other
@@ -37,7 +37,7 @@ readings next to the clock in view. Hover over the panel for details or switch t
 see how much space it occupies on a 2560 × 1440 screen. [Interactive prototype](docs/prototype/index.html).
 
 In the selected panel design, each ring shows the load from 0 to 100 without a percent sign.
-In the gaming preset, the CPU shows clock speed and temperature, RAM shows used memory, and the GPU shows
+In the gaming preset, the CPU shows temperature and clock speed, RAM shows used memory, and the GPU shows
 temperature and power. The [gaming render](docs/prototype/renders/game-detail.png) shows
 all eight readings up close and at native size next to the Windows clock.
 
