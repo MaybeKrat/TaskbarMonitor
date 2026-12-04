@@ -7,7 +7,7 @@ namespace TaskbarMonitor;
 
 internal static class Program
 {
-    static readonly TimeSpan Interval = TimeSpan.FromMilliseconds(500);
+    static readonly TimeSpan Interval = TimeSpan.FromSeconds(1);
     const double SmoothingSeconds = 1.5;   // чем больше, тем спокойнее и медленнее меняются цифры
 
     [STAThread]
