@@ -12,15 +12,15 @@ internal sealed record Theme(
     Color Warm, Color Hot, Color Critical)
 {
     public static readonly Theme Light = new(
-        Ink: Rgb(0x1A1A1A), Dim: Rgb(0x5C5C5C), Cpu: Rgb(0x0F6CBD), Ram: Rgb(0x107C10), Gpu: Rgb(0x7A3EC8), TrackAlpha: 0x30,
+        Ink: Rgb(0x23312D), Dim: Rgb(0x52615B), Cpu: Rgb(0x406E21), Ram: Rgb(0x65439C), Gpu: Rgb(0x09677A), TrackAlpha: 0x30,
         Hover: Argb(0x99FFFFFF), HoverBorder: Argb(0x14000000),
-        Surface: Rgb(0xF9F9F9), SurfaceBorder: Argb(0x1F000000), Divider: Argb(0x14000000), ShadowAlpha: 0x30,
+        Surface: Rgb(0xF8FAF6), SurfaceBorder: Rgb(0xB0BEB4), Divider: Argb(0x291C2927), ShadowAlpha: 0x30,
         Warm: Rgb(0x9A6700), Hot: Rgb(0xD0570A), Critical: Rgb(0xC50F1F));
 
     public static readonly Theme Dark = new(
-        Ink: Rgb(0xFFFFFF), Dim: Rgb(0xC5C5C5), Cpu: Rgb(0x60B0F0), Ram: Rgb(0x6CCB5F), Gpu: Rgb(0xB18CF2), TrackAlpha: 0x40,
+        Ink: Rgb(0xF3F1E9), Dim: Rgb(0xA0A7A5), Cpu: Rgb(0xB6EF63), Ram: Rgb(0xA6A0F4), Gpu: Rgb(0x67C9E6), TrackAlpha: 0x30,
         Hover: Argb(0x15FFFFFF), HoverBorder: Argb(0x12FFFFFF),
-        Surface: Rgb(0x2B2B2B), SurfaceBorder: Argb(0x24FFFFFF), Divider: Argb(0x19FFFFFF), ShadowAlpha: 0x60,
+        Surface: Rgb(0x1D2124), SurfaceBorder: Rgb(0x525B5C), Divider: Argb(0x29F3F1E9), ShadowAlpha: 0x60,
         Warm: Rgb(0xF2C94C), Hot: Rgb(0xFF9A4D), Critical: Rgb(0xFF6B6B));
 
     /// <summary>Тема панели задач из настроек Windows.</summary>

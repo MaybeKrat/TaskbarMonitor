@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>TaskbarMonitor — макет панели</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%231c2322'/%3E%3Cpath d='M6 22h7l4-11 5 19 4-13 3 5h5' stroke='%23b6ef63' fill='none' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="widget.css">
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="metrics.css">
+  <link rel="stylesheet" href="light.css">
+  <script defer src="telemetry.js"></script>
+  <script defer src="metrics.js"></script>
+  <script defer src="widget.js"></script>
+  <script defer src="presets.js"></script>
+  <script defer src="studio.js"></script>
+  <script defer src="desktop.js"></script>
+</head>
+<body>
+  <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-pulse" viewBox="0 0 32 32"><path d="M2 18h6l4-11 5 19 4-14 3 6h6"/></symbol>
+    <symbol id="i-desktop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
+    <symbol id="i-work" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18m-14-2h.1m3 0h.1"/></symbol>
+    <symbol id="i-game" viewBox="0 0 24 24"><path d="M7.5 6.5a4 4 0 0 0-3.8 3.2l-1.3 6.7a2.8 2.8 0 0 0 4.7 2.4l3-3h3.8l3 3a2.8 2.8 0 0 0 4.7-2.4l-1.3-6.7a4 4 0 0 0-3.8-3.2Z"/><path d="M6 11.6h4m-2-2v4m7.3-1.1h.1m2.1-2.3h.1"/></symbol>
+    <symbol id="i-render" viewBox="0 0 24 24"><path d="m12 2.5 8.5 4.9v9.2L12 21.5l-8.5-4.9V7.4Zm0 10 8.5-5.1M12 12.5 3.5 7.4M12 12.5v9"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13m7-13v13" stroke-width="3.1"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.3A8.8 8.8 0 0 1 9.7 3.5a8.8 8.8 0 1 0 10.8 10.8Z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+    <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5M9 20v-5H4m11 5v-5h5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5m-13 7v3h16v-3"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8a16 16 0 0 1 20 0M5.5 12a10.5 10.5 0 0 1 13 0m-9.5 4a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Zm12-.5c2 2 2 5 0 7m3-10a9 9 0 0 1 0 13"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10" r="6.4"/><path d="m15.3 15 5.2 5"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="m15 3 6 6-3 1-3.5 5.8-6.3-6.3L14 6Zm-4 10-7 7"/></symbol>
+    <symbol id="i-ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" opacity=".3"/><path d="M12 4a8 8 0 1 1-8 8"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  </svg>
+  <header class="masthead">
+    <div class="mast-inner">
+      <a class="wordmark" href="#studio" aria-label="TaskbarMonitor, к макету"><span class="brand-mark"><svg class="glyph"><use href="#i-pulse"/></svg></span>Taskbar<span class="brand-light">Monitor</span></a>
+      <nav aria-label="Навигация"><a href="#studio" aria-current="location">Макет</a><a href="#renders">Рендеры</a></nav>
+      <span class="demo-label"><i></i>Демоданные</span>
+    </div>
+  </header>
+  <main>
+    <section class="workspace" id="studio" aria-labelledby="main-title">
+      <div class="page-heading">
+        <div>
+          <h1 id="main-title">Панель задач</h1>
+          <p>Меняйте нагрузку, тему и показания рядом с часами.</p>
+        </div>
+        <a class="focus-link" href="focus.html">Интерактивный крупный план<svg class="glyph" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="workspace-grid">
+        <div class="monitor-frame" id="preview" data-theme="light">
+          <div class="frame-bar">
+            <div class="frame-title"><svg class="glyph"><use href="#i-desktop"/></svg><span>Рабочий стол</span><span class="system-name">Windows 11 · QHD</span></div>
+            <div class="camera-switch" role="group" aria-label="Область просмотра">
+              <button type="button" data-camera-choice="full" aria-pressed="false">Весь стол</button>
+              <button type="button" data-camera-choice="tray" aria-pressed="true">У часов</button>
+            </div>
+            <div class="frame-actions">
+              <div class="theme-switch" role="group" aria-label="Тема рабочего стола">
+                <button type="button" class="theme-option" data-theme-choice="light" title="Светлая тема" aria-label="Светлая тема"><svg class="glyph" aria-hidden="true"><use href="#i-sun"/></svg><span>Светлая</span></button>
+                <button type="button" class="theme-option" data-theme-choice="dark" title="Тёмная тема" aria-label="Тёмная тема"><svg class="glyph" aria-hidden="true"><use href="#i-moon"/></svg><span>Тёмная</span></button>
+              </div>
+              <button type="button" class="playback" id="playback"><svg class="glyph"><use href="#i-pause"/></svg><span>Пауза</span></button>
+              <span class="toolbar-separator"></span>
+              <button type="button" class="fullscreen" id="fullscreen" aria-label="На весь экран" title="На весь экран"><svg class="glyph"><use href="#i-expand"/></svg></button>
+            </div>
+          </div>
+          <div class="desktop-camera" id="desktop-camera" data-view="tray">
+            <div class="desktop-stage">
+              <div class="desktop" id="desktop" data-scenario="game">
+                <div class="wallpaper"></div>
+                <div class="taskbar">
+                  <div class="app-icons" aria-hidden="true">
+                    <span class="app-slot"><svg class="windows" viewBox="0 0 24 24"><defs><linearGradient id="start-blue" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#55c8ff"/><stop offset="1" stop-color="#0078d7"/></linearGradient></defs><path fill="url(#start-blue)" d="M0 0h11.3v11.3H0Zm12.7 0H24v11.3H12.7ZM0 12.7h11.3V24H0Zm12.7 0H24V24H12.7Z"/></svg></span>
+                    <span class="app-slot"><svg class="glyph search-icon"><use href="#i-search"/></svg></span>
+                    <span class="app-slot app-running"><i class="native-icon explorer"></i></span>
+                    <span class="app-slot"><i class="native-icon edge"></i></span>
+                    <span class="app-slot"><i class="native-icon store"></i></span>
+                    <span class="app-slot"><i class="native-icon notepad"></i></span>
+                    <span class="app-slot"><i class="native-icon terminal"></i></span>
+                    <span class="app-slot"><i class="native-icon calculator"></i></span>
+                  </div>
+                  <div class="taskbar-end">
+                    <div class="sensor-dock">
+                      <button class="taskbar-widget" id="panel" type="button" aria-controls="resource-card" aria-label="Карточка показателей"></button>
+                      <div id="resource-card" aria-label="Монитор ресурсов" hidden></div>
+                    </div>
+                    <div class="system-tray" aria-hidden="true">
+                      <svg class="glyph tray-up"><use href="#i-up"/></svg>
+                      <svg class="glyph tray-cloud" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M8 19.2a5 5 0 0 1-1.6-9.75 6.7 6.7 0 0 1 11.9-2 4.7 4.7 0 0 1 3.5 6.8 3.8 3.8 0 0 1-3.75 4.95Z"/></svg>
+                      <span class="tray-language">РУС</span>
+                      <span class="tray-controls"><svg class="glyph"><use href="#i-wifi"/></svg><svg class="glyph"><use href="#i-sound"/></svg></span>
+                      <div class="tray-clock"><span>14:32</span><small>04.12.2026</small></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="inspector" aria-label="Настройки макета">
+          <fieldset><legend>Сценарий нагрузки</legend><div class="scenario-options" id="scenarios"></div></fieldset>
+          <div id="metric-editor"></div>
+          <div class="panel-toggles">
+            <label class="toggle-row"><svg class="glyph" aria-hidden="true"><use href="#i-ring"/></svg><span>Кольца загрузки</span><input id="rings" type="checkbox" checked><span class="switch" aria-hidden="true"></span></label>
+            <label class="toggle-row pin-row"><svg class="glyph" aria-hidden="true"><use href="#i-pin"/></svg><span>Закрепить карточку</span><input id="pinned" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
+          </div>
+        </aside>
+      </div>
+    </section>
+    <section id="renders" aria-labelledby="renders-title">
+      <div class="gallery-heading">
+        <h2 id="renders-title">Рендеры</h2><p>Выберите пример, чтобы открыть его в макете.</p>
+        <div class="render-links">
+          <a class="sheet-link" href="settings.html"><svg class="glyph" aria-hidden="true"><use href="#i-work"/></svg>Окно настроек</a>
+          <a class="sheet-link" href="focus.html"><svg class="glyph" aria-hidden="true"><use href="#i-expand"/></svg>Открыть крупный план</a>
+          <a class="sheet-link" href="renders/focus.png" download="TaskbarMonitor-focus.png"><svg class="glyph" aria-hidden="true"><use href="#i-download"/></svg>Крупный план PNG</a>
+          <a class="sheet-link" href="renders/panels.png" download="TaskbarMonitor-panels.png"><svg class="glyph" aria-hidden="true"><use href="#i-download"/></svg>Сравнение панелей PNG</a>
+        </div>
+      </div>
+      <a class="game-render" href="renders/game-detail.png" aria-label="Открыть игровой рендер в полном размере">
+        <img src="renders/game-detail.png" width="1440" height="610" loading="lazy" alt="Восемь показаний во время игры. Крупный план виджета и его вид на панели задач Windows.">
+      </a>
+      <div id="gallery" class="gallery"></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,175 @@
+.tw-panel, .tw-card {
+  color-scheme: dark;
+  font-family: "Segoe UI Variable", "Segoe UI", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  color: #eef0ed;
+  --tw-dim: #a0a7a5;
+}
+.tw-panel *, .tw-card *, .tw-panel, .tw-card { box-sizing: border-box; }
+.tw-cpu { --tw-accent: #b6ef63; }
+.tw-ram { --tw-accent: #a6a0f4; }
+.tw-gpu { --tw-accent: #67c9e6; }
+.tw-panel {
+  display: inline-flex; align-items: center; vertical-align: middle;
+  width: max-content; height: 44px; padding: 0 2px;
+}
+.tw-module {
+  display: grid; position: relative; grid-template-rows: 19px 14px; align-content: center;
+  row-gap: 1px; min-width: 62px; padding: 0 10px;
+}
+.tw-module[hidden], [hidden]:has(> .tw-panel) { display: none !important; }
+.tw-dial, .tw-load > .tw-ring { display: none; }
+.tw-ring { display: block; width: 100%; height: 100%; fill: none; stroke: var(--tw-accent); stroke-width: 2.7; }
+.tw-ring-track { opacity: .19; }
+.tw-ring-missing { display: none; stroke-width: 1.4; stroke: var(--tw-dim); }
+.tw-ring[data-missing] .tw-ring-missing { display: inline; }
+.tw-panel[data-rings="true"] .tw-module {
+  --tw-diameter: 24px;
+  grid-template-columns: var(--tw-diameter) auto;
+  column-gap: 7px;
+}
+.tw-panel[data-rings="true"] .tw-module[data-dial-load] { --tw-diameter: 36px; }
+.tw-panel[data-rings="true"] .tw-dial {
+  display: grid; place-items: center; width: var(--tw-diameter); height: var(--tw-diameter);
+  grid-column: 1; grid-row: 1 / -1; align-self: center;
+}
+.tw-dial > *, .tw-card[data-rings="true"] .tw-load > * { grid-area: 1 / 1; }
+.tw-dial-value { display: grid; place-items: center; pointer-events: none; }
+.tw-module[data-dial-load] .tw-ring-missing, .tw-card .tw-ring-missing { display: none; }
+.tw-module:not([hidden]) ~ .tw-module::before {
+  content: ""; position: absolute; width: 1px; height: 25px; left: 0; top: 50%;
+  transform: translateY(-50%); background: currentColor; opacity: .16;
+}
+.tw-primary-row, .tw-secondary-row { display: flex; align-items: baseline; }
+.tw-primary-row { gap: 5px; align-items: center; }
+.tw-module-name {
+  font: 650 10px/12px "Segoe UI Variable", "Segoe UI", sans-serif;
+  letter-spacing: .45px; color: var(--tw-accent);
+}
+.tw-primary-values { display: flex; align-items: baseline; margin-left: auto; }
+.tw-secondary-row {
+  align-self: center; align-items: baseline; justify-content: flex-start;
+  font-size: 13px; font-weight: 580; line-height: 14px;
+}
+.tw-metric {
+  display: inline-grid; align-items: baseline;
+  font-size: 13px; font-weight: 580; letter-spacing: -.26px; line-height: 1;
+  white-space: nowrap;
+}
+.tw-amount, .tw-measure { grid-area: 1 / 1; }
+.tw-measure { visibility: hidden; pointer-events: none; }
+.tw-amount b { font: inherit; }
+.tw-metric[data-missing] .tw-amount small, .tw-card-percentage[data-missing] small { display: none; }
+.tw-metric small, .tw-qualifier {
+  margin-left: 2px; color: var(--tw-dim); font-size: 10px; line-height: 1;
+  font-weight: 500; letter-spacing: 0;
+}
+.tw-metric[data-metric="load"] small, .tw-metric[data-metric="fan"] small,
+.tw-metric[data-metric="temp"] small { margin-left: 1px; }
+.tw-metric .tw-qualifier { margin-left: 3px; }
+.tw-primary-values .tw-metric:first-child { font-size: 18px; font-weight: 620; letter-spacing: -.65px; }
+.tw-primary-values .tw-metric:first-child small { font-size: 11px; }
+.tw-primary-values .tw-amount { justify-self: end; }
+.tw-metric + .tw-metric { margin-left: 5px; padding-left: 6px; position: relative; }
+.tw-metric + .tw-metric::before {
+  content: ""; position: absolute; left: 0; top: 55%; width: 2px; height: 2px;
+  border-radius: 50%; background: var(--tw-dim); opacity: .7;
+}
+.tw-module[data-count="1"] { grid-template-rows: auto; }
+.tw-module[data-count="1"] .tw-secondary-row { display: none; }
+.tw-module[data-dial-load] {
+  grid-template-rows: 12px 17px;
+  row-gap: 2px;
+  color: light-dark(#23312d, #f3f1e9);
+}
+.tw-module[data-dial-load][data-count="1"] { grid-template-rows: auto; }
+.tw-module[data-dial-load] .tw-module-name { font-size: 10px; letter-spacing: 1px; }
+.tw-module[data-dial-load] .tw-secondary-row .tw-metric { font-size: 13px; font-weight: 600; }
+.tw-module[data-dial-load] .tw-primary-values .tw-metric:first-child { font-size: 12px; letter-spacing: -.25px; }
+.tw-dial-value .tw-metric { font-size: 13.5px; font-weight: 660; letter-spacing: -.6px; }
+.tw-dial-value .tw-metric[data-three-digits] { font-size: 11.5px; }
+.tw-dial-value .tw-measure { display: none; }
+.tw-dial-value small { display: none; }
+.tw-name, .tw-state {
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 10px; font-weight: 600; letter-spacing: .55px; line-height: 1;
+}
+
+.tw-card {
+  width: 320px;
+  max-width: 100%;
+  overflow: hidden;
+  background: linear-gradient(140deg, #23272a, #191d20 72%);
+  border: 1px solid #525b5c;
+  border-radius: 11px;
+  box-shadow: 0 15px 38px #050a0a55, 0 3px 9px #080c0d55, inset 0 1px #ffffff09;
+}
+.tw-heading {
+  display: flex;
+  align-items: center;
+  padding: 0 15px;
+  height: 46px;
+  gap: 9px;
+  color: #f0f3f0;
+  border-bottom: 1px solid #ffffff14;
+}
+.tw-heading strong { font-size: 15px; font-weight: 625; line-height: 1.2; letter-spacing: -.3px; }
+.tw-state {
+  display: flex; align-items: center; gap: 6px; margin-left: auto;
+  font-size: 9px; letter-spacing: .85px; color: #b9c3ba;
+}
+.tw-state i { width: 5px; height: 5px; border-radius: 50%; background: #b6ef63; }
+.tw-card[data-running="false"] .tw-state i { background: #8b9392; }
+.tw-rows { padding: 5px 7px; }
+.tw-row {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-width: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tw-row + .tw-row::before {
+  content: "";
+  position: absolute;
+  height: 1px;
+  inset: -1px 8px auto;
+  background: #ffffff10;
+}
+.tw-row[aria-pressed="true"] { border-color: #ffffff12; background-color: #ffffff06; }
+.tw-row[aria-pressed="true"]::before, .tw-row[aria-pressed="true"] + .tw-row::before { visibility: hidden; }
+.tw-row:hover { background-color: #ffffff0d; }
+.tw-row:focus-visible { z-index: 1; outline: 1px solid var(--tw-accent); outline-offset: -1px; }
+.tw-reading { display: grid; min-width: 0; align-content: center; gap: 5px; }
+.tw-name { display: flex; align-items: center; gap: 6px; color: var(--tw-accent); font-size: 12px; letter-spacing: .8px; }
+.tw-name i, .tw-device i { width: 5px; height: 5px; background: var(--tw-accent); border-radius: 1px; }
+.tw-load, .tw-card-percentage { display: flex; align-items: baseline; gap: 3px; line-height: .96; }
+.tw-load b { font-size: 27px; font-weight: 560; letter-spacing: -1.32px; }
+.tw-load small { font-size: 13px; color: var(--tw-dim); }
+.tw-card[data-rings="true"] .tw-load { display: grid; place-items: center; gap: 0; width: 40px; height: 40px; }
+.tw-card[data-rings="true"] .tw-load > .tw-ring { display: block; }
+.tw-card[data-rings="true"] .tw-load b { font-size: 15px; font-weight: 660; letter-spacing: -.6px; }
+.tw-card[data-rings="true"] .tw-card-percentage[data-three-digits] b { font-size: 13px; }
+.tw-card[data-rings="true"] .tw-card-percentage small { display: none; }
+.tw-secondary { font-size: 11px; line-height: 14px; color: var(--tw-dim); }
+.tw-details { border-top: 1px solid #ffffff19; background: #0c0f1133; padding: 11px 16px 13px; }
+.tw-device { display: flex; align-items: center; column-gap: 6px; margin-bottom: 9px; }
+.tw-device i { width: 5px; height: 5px; }
+.tw-device strong { font-size: 11px; font-weight: 600; letter-spacing: .04px; line-height: 14px; }
+.tw-details dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+.tw-details dl > div + div { border-left: 1px solid #ffffff14; padding-left: 10px; }
+.tw-details dt { font-size: 10px; color: var(--tw-dim); line-height: 13px; }
+.tw-details dd { margin: 3px 0 0; font-size: 12px; font-weight: 560; line-height: 15px; white-space: nowrap; }

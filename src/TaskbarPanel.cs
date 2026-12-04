@@ -111,6 +111,7 @@ internal sealed class TaskbarPanel : IDisposable
         }
         _tweenStart = _clock.Elapsed;
         Refresh();
+        _settingsWindow?.UpdateReadings(sample, _theme);
         if (animate && !_frames.IsEnabled) _frames.Start();
     }
 
@@ -468,12 +469,13 @@ internal sealed class TaskbarPanel : IDisposable
     }
 
     /// <summary>Окно настроек; если оно уже открыто — выходит на передний план.</summary>
-    void ShowSettings()
+    public void ShowSettings()
     {
         if (_settingsWindow == null)
         {
             _settingsWindow = new SettingsWindow(() => _settings, Apply);
             _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+            _settingsWindow.UpdateReadings(_sample, Theme.Current());
             _settingsWindow.Show();
         }
         _settingsWindow.Activate();
@@ -485,6 +487,7 @@ internal sealed class TaskbarPanel : IDisposable
         settings.Save();
         _placed = default;   // заново выставить окно: могло поменяться «поверх всех окон»
         Refresh();
+        _settingsWindow?.UpdateReadings(_sample, _theme);
     }
 
     /// <summary>

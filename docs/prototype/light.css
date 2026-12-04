@@ -1,0 +1,83 @@
+/* The surrounding studio keeps its own palette. These colors belong to the desktop and its monitor. */
+.monitor-frame[data-theme="light"] {
+  color: #23332f;
+  background: #dce5de;
+  border-color: #b7c3ba;
+}
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .frame-bar {
+  background: #eff3ef;
+  border-bottom-color: #bcc7bd;
+}
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .frame-title .glyph,
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .frame-actions button { color: #334941; }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .system-name { color: #53635a; border-color: #afbbb0; }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .frame-actions button:hover { background: #dce5dd; }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .toolbar-separator { background: #bdc9bf; }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .theme-switch, :where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .camera-switch { background: #e0e8e1; border-color: #becac0; }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .theme-switch .theme-option[aria-pressed="true"], :where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .camera-switch button[aria-pressed="true"] {
+  color: #243d29;
+  background: #fafcf8;
+  border-color: #adbaae;
+  box-shadow: 0 1px 3px #344c3421;
+}
+
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .desktop { --map-paper: #e7fbe8; background: #d9e3d5; }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .desktop[data-scenario="idle"] { --map-paper: #e2f6fc; }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .desktop[data-scenario="work"] { --map-paper: #f0f3ff; }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .desktop[data-scenario="render"] { --map-paper: #fff7df; }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .desktop[data-scenario] .wallpaper {
+  background-color: var(--map-paper);
+  background-blend-mode: difference;
+  filter: none;
+}
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .taskbar {
+  color: #293d39;
+  background: #f3f6f2f5;
+  border-top-color: #b6c4b8;
+}
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .app-icons .search-icon { color: #3a514b; }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .app-icons .windows { filter: brightness(.84) saturate(1.25); }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .taskbar-widget[aria-expanded="true"],
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .taskbar-widget:hover { background: #fff; border-color: #bec9c0; }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .taskbar-widget:focus-visible,
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .frame-actions button:focus-visible { outline: 2px solid #396641; outline-offset: -2px; }
+
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .tw-card,
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .tw-panel {
+  color-scheme: light;
+  color: #1c2927;
+  --tw-dim: #52615b;
+}
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .tw-cpu { --tw-accent: #406e21; }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .tw-ram { --tw-accent: #65439c; }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .tw-gpu { --tw-accent: #09677a; }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .tw-card {
+  border-color: #b0beb4;
+  background: linear-gradient(140deg, #fffffd, #f8faf6);
+  box-shadow: 0 14px 36px #263e3530, 0 2px 6px #263e351b, inset 0 1px #fff;
+}
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .tw-heading { color: #202f2b; border-color: #d9e1d9; }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .tw-state { color: #4c6151; }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .tw-state i { background: #477a2d; }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .tw-card[data-running="false"] .tw-state i { background: #66746c; }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .tw-row + .tw-row::before { background: #dde4de; }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .tw-row:hover { background: #eff3ee; }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .tw-row[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--tw-accent) 30%, #e8eee8);
+  background: color-mix(in srgb, var(--tw-accent) 7%, #fcfdf9);
+}
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .tw-row:focus-visible { outline: 2px solid var(--tw-accent); outline-offset: -2px; }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .tw-details { border-color: #cfdbd0; background: #edf2ed; }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .tw-details dl > div + div { border-color: #ced8d0; }
+
+.gallery-item[data-theme="light"][data-scene="idle"] { --tile: #d3e2e8; }
+.gallery-item[data-theme="light"][data-scene="work"] { --tile: #e0dcea; }
+.gallery-item[data-theme="light"][data-scene="game"] { --tile: #d8e6d9; }
+.gallery-item[data-theme="light"][data-scene="render"] { --tile: #e9dfce; }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .thumbnail { background-image: radial-gradient(circle, #40594a36 .65px, transparent .85px); }
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .mini-shell {
+  background: #f9fbf7;
+  border-color: #b2beb4;
+  box-shadow: 0 3px 9px #29433120;
+}
+:where(.monitor-frame, .gallery-item, .focus-scene)[data-theme="light"] .gallery-open:hover .mini-shell { border-color: #788c80; }

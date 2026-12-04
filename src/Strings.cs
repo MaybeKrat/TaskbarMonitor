@@ -23,7 +23,29 @@ internal static class Strings
 
     // Окно настроек
     public static readonly string SettingsTitle = Russian ? "Настройки TaskbarMonitor" : "TaskbarMonitor settings";
-    public static readonly string ElementsHeader = Russian ? "Элементы" : "Items";
+    public static readonly string SettingsHeading = Russian ? "Настройки" : "Settings";
+    public static readonly string Preview = Russian ? "Предпросмотр" : "Preview";
+    public static readonly string LiveReadings = Russian ? "Данные компьютера" : "Live readings";
+    public static readonly string ElementsHeader = Russian ? "Показатели" : "Readings";
+    public static readonly string OrderHeader = Russian ? "Порядок датчиков" : "Sensor order";
+    public static readonly string LayoutTab = Russian ? "Вид и запуск" : "Layout and startup";
+    public static readonly string OnTaskbar = Russian ? "На панели задач" : "On the taskbar";
+    public static readonly string OnDesktop = Russian ? "На рабочем столе" : "On the desktop";
+    public static readonly string BehaviorExample = Russian ? "Пример поведения" : "Behavior preview";
+    public static string PlacementBehavior(PlacementExampleMode mode, bool enabled) => (mode, enabled) switch
+    {
+        (PlacementExampleMode.Snap, true) => Russian ? "У края экрана виджет встраивается в панель задач." : "At the edge of the screen, the widget snaps into the taskbar.",
+        (PlacementExampleMode.Snap, false) => Russian ? "У края экрана виджет остаётся отдельной карточкой." : "At the edge of the screen, the widget stays on the desktop.",
+        (PlacementExampleMode.AutoHide, true) => Russian ? "При автоскрытии панели задач виджет остаётся на экране." : "The widget stays on screen when the taskbar auto-hides.",
+        (PlacementExampleMode.AutoHide, false) => Russian ? "При автоскрытии виджет исчезает вместе с панелью задач." : "The widget disappears with the taskbar when it auto-hides.",
+        (PlacementExampleMode.OnTop, true) => Russian ? "Виджет на рабочем столе остаётся поверх открытого окна." : "The desktop widget stays above an open window.",
+        (PlacementExampleMode.OnTop, false) => Russian ? "Открытое окно перекрывает виджет на рабочем столе." : "An open window covers the desktop widget.",
+        (PlacementExampleMode.Fullscreen, true) => Russian ? "Виджет скрывается, пока приложение занимает весь экран." : "The widget hides while an application fills the screen.",
+        _ => Russian ? "Виджет остаётся виден поверх полноэкранного приложения." : "The widget stays visible above a full-screen application."
+    };
+    public static readonly string NoDevice = Russian ? "Нет данных" : "Unavailable";
+    public static string InstalledRam(double gb) => Russian ? $"{gb:0.#} ГБ оперативной памяти" : $"{gb:0.#} GB installed";
+    public static string ShowSensor(string name) => Russian ? $"Показывать {name}" : $"Show {name}";
     public static readonly string MoveUp = Russian ? "Выше" : "Move up";
     public static readonly string MoveDown = Russian ? "Ниже" : "Move down";
     public static readonly string LookHeader = Russian ? "Вид" : "Layout";
@@ -35,7 +57,7 @@ internal static class Strings
         : "In a column applies only on the screen: on the taskbar items always go in a row.";
     public static readonly string InRow = Russian ? "В строку" : "In a row";
     public static readonly string InColumn = Russian ? "Столбиком" : "In a column";
-    public static readonly string PlaceHeader = Russian ? "Место" : "Position";
+    public static readonly string PlaceHeader = Russian ? "Размещение" : "Placement";
     public static readonly string PlaceTray = Russian ? "Сейчас у трея" : "Now next to the tray";
     public static readonly string PlaceTaskbar = Russian ? "Сейчас на панели задач" : "Now on the taskbar";
     public static readonly string PlaceScreen = Russian ? "Сейчас на экране" : "Now on the screen";
@@ -52,11 +74,6 @@ internal static class Strings
     public static readonly string HideInFullscreen = Russian
         ? "Прятать, пока открыта игра или видео на весь экран"
         : "Hide while a full-screen game or video is in front";
-    public static readonly string ScreenOnlyHint = Russian
-        ? "Эти два пункта — для панели на экране: панель задач и так поверх окон и прячется сама."
-        : "These two apply on the screen: the taskbar is on top anyway and hides by itself.";
-    public static readonly string GeneralHeader = Russian ? "Общие" : "General";
-
     /// <summary>Название значения в настройках.</summary>
     public static string Of(Metric metric) => metric switch
     {

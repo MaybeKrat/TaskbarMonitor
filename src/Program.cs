@@ -11,7 +11,7 @@ internal static class Program
     const double SmoothingSeconds = 1.5;   // чем больше, тем спокойнее и медленнее меняются цифры
 
     [STAThread]
-    static void Main()
+    static void Main(string[] args)
     {
         using var single = new Mutex(true, @"Local\TaskbarMonitor", out bool first);
         if (!first) return;
@@ -44,6 +44,8 @@ internal static class Program
             }
         });
 
+        if (Array.Exists(args, arg => arg.Equals("--settings", StringComparison.OrdinalIgnoreCase)))
+            dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(panel.ShowSettings));
         Dispatcher.Run();
         stop.Cancel();
         try { polling.Wait(TimeSpan.FromSeconds(2)); } catch (AggregateException) { }

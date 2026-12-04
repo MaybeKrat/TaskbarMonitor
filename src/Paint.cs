@@ -28,11 +28,11 @@ internal static class Paint
 
     /// <summary>Число с единицей измерения; «—», если датчик недоступен.</summary>
     public static string Format(double value, string format, string unit = "") =>
-        double.IsNaN(value) ? "—" : unit.Length == 0 ? value.ToString(format, Culture) : $"{value.ToString(format, Culture)} {unit}";
+        !double.IsFinite(value) ? "—" : unit.Length == 0 ? value.ToString(format, Culture) : $"{value.ToString(format, Culture)} {unit}";
 
-    public static string Percent(double value) => double.IsNaN(value) ? "—" : $"{value.ToString("0", Culture)}%";
+    public static string Percent(double value) => !double.IsFinite(value) ? "—" : $"{value.ToString("0", Culture)}%";
 
-    public static string Degrees(double value) => double.IsNaN(value) ? "—" : $"{value.ToString("0", Culture)}°";
+    public static string Degrees(double value) => !double.IsFinite(value) ? "—" : $"{value.ToString("0", Culture)}°";
 
     /// <summary>Поле вокруг карточки под тень, px при 125%.</summary>
     public const double CardShadow = 12;

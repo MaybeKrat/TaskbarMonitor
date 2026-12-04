@@ -24,9 +24,9 @@ internal sealed record Settings
 {
     static readonly Element[] Defaults =
     [
-        new(Sensor.Cpu, true, [Metric.Clock]),
-        new(Sensor.Ram, true, [Metric.Used]),
-        new(Sensor.Gpu, true, [Metric.Power]),
+        new(Sensor.Cpu, true, [Metric.Load, Metric.Clock, Metric.Temperature]),
+        new(Sensor.Ram, true, [Metric.Load, Metric.Used]),
+        new(Sensor.Gpu, true, [Metric.Load, Metric.Temperature, Metric.Power]),
     ];
 
     /// <summary>Элементы в порядке показа, каждый датчик ровно один раз.</summary>
